@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VintageViaJames — Curated Vintage & Antique Goods</title>
+  <!-- Google Fonts: Playfair Display (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Seller Dashboard Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tan: {
+              50: '#FDFBF8',
+              100: '#F9EFE2',
+              200: '#F6E2C8',
+              300: '#ECD2B2',
+              400: '#DFBC92',
+            },
+            ink: {
+              DEFAULT: '#231F1D',
+              muted: '#6E655E',
+              light: '#9A8F86',
+            },
+            vvj: {
+              blue: '#2952CC',
+              'blue-dark': '#1E3EA3',
+              orange: '#E8641B',
+              'orange-dark': '#C9510F',
+              green: '#229A67',
+              'green-dark': '#197A50',
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FDFBF8;
+      color: #231F1D;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F9EFE2; }
+    ::-webkit-scrollbar-thumb { background: #DFBC92; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6E655E; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-tan-200 selection:text-ink">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== GLOBAL CONFIRMATION MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-ink/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-tan-300 fade-in">
+      <h3 id="confirmTitle" class="font-editorial text-xl font-semibold text-ink mb-2">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-ink-muted mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl border border-tan-300 text-sm font-medium text-ink hover:bg-tan-100 transition">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-vvj-orange text-white text-sm font-medium hover:bg-vvj-orange-dark transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BUYER VIEW WRAPPER ==================== -->
+  <div id="buyerView" class="flex-1 flex flex-col">
+
+    <!-- Top Announcement / Shipping Bar -->
+    <div class="bg-ink text-tan-100 text-xs py-2 px-4 text-center tracking-wide">
+      <span>Curated Antique &amp; Vintage Finds &bull; Ships Worldwide from Canada (CAD $)</span>
+      <span id="topPromoBanner" class="hidden sm:inline ml-2 text-tan-200 font-medium"></span>
+    </div>
+
+    <!-- Buyer Header -->
+    <header class="sticky top-0 z-40 bg-tan-50/95 backdrop-blur-md border-b border-tan-300/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20 gap-3">
+          <!-- Brand Logo -->
+          <button onclick="scrollToShop()" class="flex items-center gap-3 text-left group shrink-0">
+            <img
+              src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg"
+              alt="VintageViaJames Logo"
+              onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'"
+              class="w-12 h-12 rounded-xl object-cover shadow-sm border-2 border-tan-300 group-hover:border-vvj-orange transition"
+            />
+            <div>
+              <span class="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-ink block leading-none">VintageViaJames</span>
+              <span class="text-[11px] uppercase tracking-[0.18em] text-ink-muted font-medium">Curated Antiques &amp; Finds</span>
+            </div>
+          </button>
+
+          <!-- Search Bar (Desktop) -->
+          <div class="hidden md:flex flex-1 max-w-md mx-4">
+            <div class="relative w-full">
+              <svg class="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                id="buyerSearchInput"
+                type="text"
+                placeholder="Search brass, glassware, mid-century..."
+                oninput="renderBuyerCatalog()"
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-tan-300 rounded-xl text-sm text-ink placeholder-ink-light focus:outline-none focus:ring-2 focus:ring-vvj-blue/30 focus:border-vvj-blue transition"
+              />
+            </div>
+          </div>
+
+          <!-- Right Controls: Region, Cart, Seller Lock -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Global Region Selector -->
+            <div class="relative">
+              <label for="buyerRegionSelect" class="sr-only">Shipping Region</label>
+              <select
+                id="buyerRegionSelect"
+                onchange="onBuyerRegionChange(this.value)"
+                class="bg-white border border-tan-300 text-ink text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-vvj-blue/30 cursor-pointer"
+                title="Select Shipping Region"
+              >
+                <option value="Canada">🇨🇦 Canada</option>
+                <option value="United States">🇺🇸 United States</option>
+                <option value="UK & Europe">🇪🇺 UK &amp; Europe</option>
+                <option value="Rest of World">🌍 Rest of World</option>
+              </select>
+            </div>
+
+            <!-- Cart Button -->
+            <button
+              onclick="openCartDrawer()"
+              class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ink text-white text-sm font-medium hover:bg-ink/90 transition shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <span class="hidden sm:inline">Bag</span>
+              <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-vvj-orange text-white">0</span>
+            </button>
+
+            <!-- Seller Portal Lock Button -->
+            <button
+              onclick="openSellerGate()"
+              title="Seller Portal (Protected)"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-tan-300 bg-tan-100 text-ink-muted hover:text-ink hover:border-ink/40 text-xs font-medium transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span class="hidden lg:inline">Seller</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden pb-3">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              id="buyerSearchInputMobile"
+              type="text"
+              placeholder="Search curated vintage items..."
+              oninput="document.getElementById('buyerSearchInput').value = this.value; renderBuyerCatalog();"
+              class="w-full pl-10 pr-4 py-2 bg-white border border-tan-300 rounded-xl text-sm text-ink placeholder-ink-light focus:outline-none focus:border-vvj-blue"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Editorial Hero Banner -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-tan-200 via-tan-100 to-tan-50 border-b border-tan-300/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-tan-300 text-xs font-medium text-ink-muted">
+              <span class="w-2 h-2 rounded-full bg-vvj-green"></span>
+              Hand-sourced &amp; Restored in Canada &bull; All Prices in CAD
+            </div>
+            <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold text-ink leading-[1.12] tracking-tight">
+              Timeless Objects,<br />
+              <span class="italic font-normal text-vvj-blue">Thoughtfully</span> Curated.
+            </h1>
+            <p class="text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed">
+              Discover one-of-a-kind brassware, mid-century glass, heirloom ceramics, and storied antiques. Each piece is personally sourced, cleaned, and prepared for its next home.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button onclick="scrollToShop()" class="px-6 py-3 rounded-xl bg-ink text-white text-sm font-medium hover:bg-ink/90 transition shadow-sm">
+                Explore Collection
+              </button>
+              <button onclick="openEmailPopup(true)" class="px-6 py-3 rounded-xl bg-white border border-tan-300 text-ink text-sm font-medium hover:bg-tan-100 transition">
+                Join Collector's List
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial Highlight Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-tan-300 shadow-lg">
+              <div class="flex items-center gap-4 mb-4">
+                <img
+                  src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg"
+                  alt="VintageViaJames Emblem"
+                  onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'"
+                  class="w-16 h-16 rounded-2xl object-cover border-2 border-tan-200 shadow-sm"
+                />
+                <div>
+                  <h2 class="font-editorial text-lg font-semibold text-ink">The VintageViaJames Promise</h2>
+                  <p class="text-xs text-ink-muted">Authentic provenance &amp; secure global packaging</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 pt-3 border-t border-tan-200 text-center">
+                <div class="p-2.5 rounded-xl bg-tan-50">
+                  <div class="text-vvj-blue font-editorial font-bold text-lg" id="heroAvailableCount">0</div>
+                  <div class="text-[11px] text-ink-muted">Available Finds</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-tan-50">
+                  <div class="text-vvj-orange font-editorial font-bold text-lg">4 Zones</div>
+                  <div class="text-[11px] text-ink-muted">Global Shipping</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-tan-50">
+                  <div class="text-vvj-green font-editorial font-bold text-lg">100%</div>
+                  <div class="text-[11px] text-ink-muted">Curated Vintage</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Shop Catalog Section -->
+    <main id="shopCatalogSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <!-- Category Pills & Sort Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div id="buyerCategoryPills" class="flex flex-wrap items-center gap-2">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="catalogCountLabel" class="text-xs text-ink-muted font-medium"></span>
+          <select id="buyerSortSelect" onchange="renderBuyerCatalog()" class="bg-white border border-tan-300 rounded-xl px-3 py-2 text-xs font-medium text-ink focus:outline-none">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="buyerProductGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Dynamically populated -->
+      </div>
+    </main>
+
+    <!-- Buyer Footer -->
+    <footer class="bg-tan-100 border-t border-tan-300/80 mt-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <img
+                src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg"
+                alt="VintageViaJames"
+                onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'"
+                class="w-10 h-10 rounded-xl object-cover border border-tan-300"
+              />
+              <span class="font-editorial text-xl font-bold text-ink">VintageViaJames</span>
+            </div>
+            <p class="text-xs text-ink-muted leading-relaxed max-w-xs">
+              Curated antiques, brassware, ceramics, and vintage homewares. Every piece carries a story and is packed with museum-grade care.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-editorial font-semibold text-sm text-ink mb-3">Accepted Payments</h4>
+            <div class="flex flex-wrap gap-2 text-xs font-medium text-ink-muted">
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-tan-300">Visa / Mastercard</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-tan-300">PayPal</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-tan-300">Apple Pay</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-tan-300">Google Pay</span>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-editorial font-semibold text-sm text-ink mb-3">Collector's Dispatch</h4>
+            <p class="text-xs text-ink-muted mb-3">Be the first to see newly restored arrivals and exclusive vintage drops.</p>
+            <button onclick="openEmailPopup(true)" class="px-4 py-2 rounded-xl bg-vvj-blue text-white text-xs font-medium hover:bg-vvj-blue-dark transition">
+              Subscribe to Mailing List
+            </button>
+          </div>
+        </div>
+        <div class="border-t border-tan-300/70 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
+          <span>&copy; <span id="footerYear"></span> VintageViaJames. All rights reserved. Prices in CAD.</span>
+          <button onclick="openSellerGate()" class="hover:text-ink underline underline-offset-4">Seller Portal Login</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-tan-300 fade-in my-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <div class="bg-tan-100 relative min-h-[280px] flex items-center justify-center">
+          <img id="pdImage" src="" alt="" class="w-full h-full object-cover max-h-[440px]" />
+          <span id="pdCategoryBadge" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 text-xs font-semibold text-ink shadow-sm"></span>
+        </div>
+        <div class="p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <h2 id="pdTitle" class="font-editorial text-2xl font-bold text-ink leading-snug"></h2>
+              <button onclick="closeProductDetail()" class="p-1.5 rounded-lg text-ink-muted hover:bg-tan-100 hover:text-ink">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted mb-4">
+              <span id="pdEra" class="px-2.5 py-0.5 rounded-md bg-tan-100 font-medium text-ink"></span>
+              <span id="pdCondition" class="px-2.5 py-0.5 rounded-md bg-tan-100 font-medium text-ink"></span>
+            </div>
+            <div class="text-2xl font-bold text-ink mb-4" id="pdPrice"></div>
+            <p id="pdDescription" class="text-sm text-ink-muted leading-relaxed mb-5"></p>
+
+            <!-- Dynamic Regional Shipping Breakdown -->
+            <div class="bg-tan-50 rounded-xl p-3.5 border border-tan-200 mb-5">
+              <div class="text-xs font-semibold text-ink mb-2 flex items-center justify-between">
+                <span>Regional Shipping Estimates (CAD)</span>
+                <span class="text-vvj-blue" id="pdSelectedRegionLabel"></span>
+              </div>
+              <div id="pdShippingGrid" class="grid grid-cols-2 gap-1.5 text-xs text-ink-muted"></div>
+            </div>
+          </div>
+
+          <button id="pdAddToCartBtn" class="w-full py-3 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-ink/90 transition shadow-sm">
+            Add to Shopping Bag
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHOPPING CART & CHECKOUT DRAWER ==================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden justify-end bg-ink/50 backdrop-blur-xs">
+    <div class="bg-tan-50 w-full max-w-lg h-full shadow-2xl flex flex-col border-l border-tan-300 fade-in overflow-hidden">
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 bg-white border-b border-tan-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-ink">Your Shopping Bag</h2>
+          <p class="text-xs text-ink-muted">Secure Checkout &bull; All prices in CAD</p>
+        </div>
+        <button onclick="closeCartDrawer()" class="p-2 rounded-xl text-ink-muted hover:bg-tan-100 hover:text-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Cart Items -->
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <!-- Checkout Form Section (shown when cart has items) -->
+        <div id="checkoutFormWrapper" class="space-y-5 hidden">
+          <!-- Shipping Region -->
+          <div class="bg-white p-4 rounded-2xl border border-tan-200 space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">1. Shipping Destination</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Global Region</label>
+                <select id="checkoutRegionSelect" onchange="onBuyerRegionChange(this.value)" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-tan-50 text-sm font-medium text-ink">
+                  <option value="Canada">Canada</option>
+                  <option value="United States">United States</option>
+                  <option value="UK & Europe">UK &amp; Europe</option>
+                  <option value="Rest of World">Rest of World</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Full Name *</label>
+                <input id="checkoutName" type="text" placeholder="Jane Doe" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Email Address *</label>
+                <input id="checkoutEmail" type="email" placeholder="jane@example.com" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Shipping Address *</label>
+                <input id="checkoutAddress" type="text" placeholder="123 Heritage Lane" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Discount Code -->
+          <div class="bg-white p-4 rounded-2xl border border-tan-200 space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">2. Discount Code</h3>
+            <div class="flex gap-2">
+              <input id="checkoutDiscountInput" type="text" placeholder="Enter code (e.g. WELCOME10)" class="flex-1 px-3 py-2 rounded-xl border border-tan-300 text-sm uppercase" />
+              <button onclick="applyCheckoutDiscount()" class="px-4 py-2 rounded-xl bg-vvj-blue text-white text-xs font-semibold hover:bg-vvj-blue-dark transition">Apply</button>
+            </div>
+            <div id="checkoutDiscountFeedback" class="text-xs"></div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div class="bg-white p-4 rounded-2xl border border-tan-200 space-y-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">3. Payment Method</h3>
+            <div class="grid grid-cols-2 gap-2" id="paymentMethodButtons">
+              <button type="button" onclick="selectPaymentMethod('Credit / Debit Card')" data-method="Credit / Debit Card" class="pay-method-btn px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <span>💳</span> Card
+              </button>
+              <button type="button" onclick="selectPaymentMethod('PayPal')" data-method="PayPal" class="pay-method-btn px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <span>🅿️</span> PayPal
+              </button>
+              <button type="button" onclick="selectPaymentMethod('Apple Pay')" data-method="Apple Pay" class="pay-method-btn px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <span></span> Apple Pay
+              </button>
+              <button type="button" onclick="selectPaymentMethod('Google Pay')" data-method="Google Pay" class="pay-method-btn px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <span>G</span> Google Pay
+              </button>
+            </div>
+
+            <!-- Card Inputs (shown when Card selected) -->
+            <div id="cardPaymentFields" class="space-y-2.5 pt-2">
+              <input id="cardNumberInput" type="text" maxlength="19" placeholder="Card Number (4532 •••• •••• 8821)" oninput="formatCardNumber(this)" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm font-mono" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <input id="cardExpiryInput" type="text" maxlength="5" placeholder="MM/YY" class="px-3 py-2 rounded-xl border border-tan-300 text-sm font-mono" />
+                <input id="cardCvcInput" type="text" maxlength="4" placeholder="CVC" class="px-3 py-2 rounded-xl border border-tan-300 text-sm font-mono" />
+              </div>
+            </div>
+            <div id="expressPaymentNotice" class="hidden p-3 rounded-xl bg-tan-100 text-xs text-ink-muted">
+              You will complete your express payment securely upon clicking Place Order.
+            </div>
+          </div>
+
+          <!-- Order Summary -->
+          <div class="bg-white p-4 rounded-2xl border border-tan-200 space-y-2 text-sm">
+            <div class="flex justify-between text-ink-muted">
+              <span>Subtotal</span>
+              <span id="summarySubtotal">$0.00 CAD</span>
+            </div>
+            <div class="flex justify-between text-ink-muted">
+              <span>Shipping (<span id="summaryRegionName">Canada</span>)</span>
+              <span id="summaryShipping">$0.00 CAD</span>
+            </div>
+            <div id="summaryDiscountRow" class="hidden justify-between text-vvj-green font-medium">
+              <span>Discount (<span id="summaryDiscountCode"></span>)</span>
+              <span id="summaryDiscountAmount">-$0.00 CAD</span>
+            </div>
+            <div class="border-t border-tan-200 pt-2.5 mt-2 flex justify-between font-bold text-base text-ink">
+              <span>Total</span>
+              <span id="summaryTotal">$0.00 CAD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div id="cartDrawerFooter" class="hidden p-5 bg-white border-t border-tan-200">
+        <button onclick="submitBuyerOrder()" class="w-full py-3.5 rounded-xl bg-vvj-orange text-white font-semibold text-sm hover:bg-vvj-orange-dark transition shadow-md">
+          Complete Order &bull; <span id="checkoutBtnTotal">$0.00 CAD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
+  <div id="orderConfirmationModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-ink/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-7 border border-tan-300 fade-in text-center">
+      <div class="w-14 h-14 rounded-full bg-vvj-green/15 text-vvj-green flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2 class="font-editorial text-2xl font-bold text-ink mb-1">Thank You for Your Order!</h2>
+      <p class="text-xs text-ink-muted mb-5">Your vintage treasure is reserved and logged with VintageViaJames.</p>
+      <div id="orderReceiptDetails" class="text-left bg-tan-50 rounded-xl p-4 border border-tan-200 text-xs space-y-1.5 mb-6"></div>
+      <button onclick="closeOrderConfirmation()" class="w-full py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:bg-ink/90 transition">
+        Continue Browsing
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== EMAIL SIGN-UP MODAL ==================== -->
+  <div id="emailSignupModal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-ink/55 backdrop-blur-xs p-4">
+    <div class="bg-tan-50 rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-tan-300 fade-in relative">
+      <button onclick="closeEmailPopup()" class="absolute top-3 right-3 p-1.5 rounded-lg bg-white/80 text-ink-muted hover:text-ink">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div class="bg-tan-200 px-6 py-7 text-center border-b border-tan-300">
+        <img
+          src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg"
+          alt="VintageViaJames"
+          onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'"
+          class="w-14 h-14 rounded-2xl mx-auto mb-3 border-2 border-white shadow-sm object-cover"
+        />
+        <span id="emailModalBadge" class="inline-block px-3 py-0.5 rounded-full bg-vvj-orange text-white text-[11px] font-semibold uppercase tracking-wider mb-2">Collector's Club</span>
+        <h3 id="emailModalHeadline" class="font-editorial text-2xl font-bold text-ink">Join VintageViaJames</h3>
+        <p id="emailModalSubtext" class="text-xs text-ink-muted mt-1">Early access to newly restored antiques &amp; estate finds.</p>
+      </div>
+      <div class="p-6">
+        <div id="emailSignupFormArea" class="space-y-3">
+          <input id="popupEmailInput" type="email" placeholder="Enter your email address" class="w-full px-4 py-2.5 rounded-xl bg-white border border-tan-300 text-sm focus:outline-none focus:border-vvj-blue" />
+          <button onclick="submitEmailSignup()" class="w-full py-2.5 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-ink/90 transition">
+            Join Mailing List
+          </button>
+        </div>
+        <div id="emailSignupSuccessArea" class="hidden text-center space-y-3">
+          <p class="text-sm font-medium text-vvj-green">Welcome to the VintageViaJames Collector's List!</p>
+          <div id="emailRevealedCodeBox" class="hidden p-3 rounded-xl bg-white border-2 border-dashed border-vvj-orange">
+            <div class="text-[11px] text-ink-muted uppercase tracking-wider">Your Exclusive Code</div>
+            <div id="emailRevealedCode" class="font-mono text-lg font-bold text-vvj-orange tracking-widest mt-0.5"></div>
+          </div>
+          <button onclick="closeEmailPopup()" class="px-5 py-2 rounded-xl bg-ink text-white text-xs font-medium">Start Shopping</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SELLER SECURITY GATE MODAL ==================== -->
+  <div id="sellerGateModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-ink/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-tan-300 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <img src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg" onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'" class="w-9 h-9 rounded-xl object-cover border border-tan-300" />
+          <div>
+            <h3 class="font-editorial text-lg font-bold text-ink leading-none">Seller Portal</h3>
+            <p class="text-[11px] text-ink-muted mt-0.5" id="gateModeSubtitle">PIN Access Required</p>
+          </div>
+        </div>
+        <button onclick="closeSellerGate()" class="p-1.5 rounded-lg text-ink-muted hover:bg-tan-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- PIN Mode UI -->
+      <div id="gatePinPanel" class="space-y-4">
+        <div class="text-center">
+          <input id="gatePinInput" type="password" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') verifySellerAuth()" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-tan-50 border border-tan-300 focus:outline-none focus:border-vvj-blue" />
+          <p class="text-[11px] text-ink-muted mt-1.5">Default PIN: <span class="font-mono font-semibold text-ink">1234</span></p>
+        </div>
+        <!-- Clean Numeric Keypad -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="appendPin('1')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">1</button>
+          <button onclick="appendPin('2')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">2</button>
+          <button onclick="appendPin('3')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">3</button>
+          <button onclick="appendPin('4')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">4</button>
+          <button onclick="appendPin('5')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">5</button>
+          <button onclick="appendPin('6')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">6</button>
+          <button onclick="appendPin('7')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">7</button>
+          <button onclick="appendPin('8')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">8</button>
+          <button onclick="appendPin('9')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">9</button>
+          <button onclick="clearPin()" class="py-2.5 rounded-xl bg-tan-100 hover:bg-tan-200 text-xs font-semibold text-ink-muted transition">Clear</button>
+          <button onclick="appendPin('0')" class="py-2.5 rounded-xl bg-tan-50 hover:bg-tan-200 font-semibold text-ink transition">0</button>
+          <button onclick="verifySellerAuth()" class="py-2.5 rounded-xl bg-vvj-blue hover:bg-vvj-blue-dark text-white text-xs font-semibold transition">Unlock</button>
+        </div>
+      </div>
+
+      <!-- Account Login Mode UI -->
+      <div id="gateAccountPanel" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs text-ink-muted mb-1">Seller Email</label>
+          <input id="gateEmailInput" type="email" placeholder="james@vintageviajames.ca" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-ink-muted mb-1">Password</label>
+          <input id="gatePasswordInput" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifySellerAuth()" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-sm" />
+        </div>
+        <button onclick="verifySellerAuth()" class="w-full py-2.5 rounded-xl bg-vvj-blue text-white text-sm font-semibold hover:bg-vvj-blue-dark transition">
+          Sign In to Seller Portal
+        </button>
+      </div>
+
+      <p id="gateErrorMsg" class="text-xs text-red-600 text-center mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- ==================== SELLER PORTAL (PROTECTED VIEW) ==================== -->
+  <div id="sellerView" class="hidden min-h-screen bg-tan-50 flex-col lg:flex-row">
+    <!-- Seller Sidebar -->
+    <aside class="w-full lg:w-64 bg-white border-b lg:border-b-0 lg:border-r border-tan-300 flex flex-col shrink-0">
+      <div class="p-5 border-b border-tan-200 flex items-center justify-between lg:block">
+        <div class="flex items-center gap-3">
+          <img src="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg" onerror="this.src='https://placehold.co/100x100/F6E2C8/231F1D?text=VVJ'" class="w-10 h-10 rounded-xl object-cover border border-tan-300" />
+          <div>
+            <div class="font-editorial font-bold text-ink leading-tight">VintageViaJames</div>
+            <div class="text-[11px] font-medium text-vvj-green">Seller Studio</div>
+          </div>
+        </div>
+        <button onclick="exitSellerPortal()" class="lg:hidden px-3 py-1.5 rounded-lg bg-tan-100 text-xs font-medium text-ink">Storefront</button>
+      </div>
+
+      <!-- Nav Tabs -->
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1" id="sellerNav">
+        <button onclick="switchSellerTab('dashboard')" data-tab="dashboard" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>📊</span> Dashboard
+        </button>
+        <button onclick="switchSellerTab('inventory')" data-tab="inventory" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>🏺</span> Inventory &amp; Categories
+        </button>
+        <button onclick="switchSellerTab('sales')" data-tab="sales" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>🧾</span> Sales &amp; Receipts
+        </button>
+        <button onclick="switchSellerTab('mileage')" data-tab="mileage" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>🚗</span> Mileage &amp; Refurb
+        </button>
+        <button onclick="switchSellerTab('discounts')" data-tab="discounts" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>🏷️</span> Discounts &amp; Email
+        </button>
+        <button onclick="switchSellerTab('settings')" data-tab="settings" class="seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition">
+          <span>⚙️</span> Settings &amp; Exports
+        </button>
+      </nav>
+
+      <div class="hidden lg:block p-4 border-t border-tan-200">
+        <button onclick="exitSellerPortal()" class="w-full py-2.5 px-3 rounded-xl bg-tan-100 hover:bg-tan-200 text-ink text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <span>←</span> Return to Storefront
+        </button>
+      </div>
+    </aside>
+
+    <!-- Seller Main Workspace -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl w-full mx-auto">
+
+      <!-- ===== TAB A: DASHBOARD ===== -->
+      <section id="tab-dashboard" class="seller-tab-panel space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Shop Overview</h1>
+            <p class="text-xs text-ink-muted">Real-time financial performance, inventory health, and sourcing deductions (CAD).</p>
+          </div>
+          <button onclick="exportCSV('master')" class="px-4 py-2 rounded-xl bg-vvj-blue text-white text-xs font-semibold hover:bg-vvj-blue-dark transition shadow-sm self-start sm:self-auto">
+            ⬇ Download Master Summary (.CSV)
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4" id="dashboardKpiGrid"></div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-tan-200 shadow-xs">
+            <h3 class="font-editorial font-semibold text-base text-ink mb-4">Financial Breakdown (CAD)</h3>
+            <div class="h-64 relative">
+              <canvas id="financeBarChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 shadow-xs">
+            <h3 class="font-editorial font-semibold text-base text-ink mb-4">Sales by Category</h3>
+            <div class="h-64 relative flex items-center justify-center">
+              <canvas id="categoryDoughnutChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Export Bar -->
+        <div class="bg-tan-100 p-5 rounded-2xl border border-tan-300">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-editorial font-semibold text-base text-ink">Quick Spreadsheet Exports</h3>
+              <p class="text-xs text-ink-muted">Download UTF-8 CSV spreadsheets ready for Excel or Google Sheets.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportCSV('sales')" class="px-3 py-2 rounded-xl bg-white border border-tan-300 text-xs font-medium hover:bg-tan-50 transition">Sales Report</button>
+              <button onclick="exportCSV('inventory')" class="px-3 py-2 rounded-xl bg-white border border-tan-300 text-xs font-medium hover:bg-tan-50 transition">Inventory Valuation</button>
+              <button onclick="exportCSV('refurb')" class="px-3 py-2 rounded-xl bg-white border border-tan-300 text-xs font-medium hover:bg-tan-50 transition">Expenses &amp; Refurb</button>
+              <button onclick="exportCSV('mileage')" class="px-3 py-2 rounded-xl bg-white border border-tan-300 text-xs font-medium hover:bg-tan-50 transition">Mileage Log</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB B: INVENTORY & CATEGORIES ===== -->
+      <section id="tab-inventory" class="seller-tab-panel hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Inventory &amp; Categories</h1>
+            <p class="text-xs text-ink-muted">Upload vintage items, set regional shipping rates, and manage shop categories.</p>
+          </div>
+          <button onclick="openItemModal()" class="px-4 py-2.5 rounded-xl bg-vvj-orange text-white text-xs font-semibold hover:bg-vvj-orange-dark transition shadow-sm self-start sm:self-auto">
+            + Upload New Item
+          </button>
+        </div>
+
+        <!-- Editable Categories Manager -->
+        <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-editorial font-semibold text-base text-ink">Editable Shop Categories</h3>
+            <div class="flex gap-2">
+              <input id="newCategoryInput" type="text" placeholder="New category name..." class="px-3 py-1.5 rounded-xl border border-tan-300 text-xs w-48" />
+              <button onclick="addCategory()" class="px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-medium hover:bg-ink/90">Add</button>
+            </div>
+          </div>
+          <div id="sellerCategoriesList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Inventory Table -->
+        <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
+          <div class="p-4 border-b border-tan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input id="sellerInvSearch" type="text" placeholder="Search inventory..." oninput="renderSellerInventory()" class="px-3.5 py-2 rounded-xl border border-tan-300 text-xs w-full sm:w-64" />
+            <span id="sellerInvSummary" class="text-xs text-ink-muted font-medium"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-tan-100 text-ink-muted uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="px-4 py-3">Item</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3">Price (CAD)</th>
+                  <th class="px-4 py-3">Cost + Refurb</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="sellerInventoryTbody" class="divide-y divide-tan-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB C: SALES & RECEIPTS ===== -->
+      <section id="tab-sales" class="seller-tab-panel hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Sales &amp; Receipts Log</h1>
+            <p class="text-xs text-ink-muted">Auto-synced storefront orders, manual sales entry, and uploaded receipt vault.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openManualSaleModal()" class="px-4 py-2 rounded-xl bg-vvj-green text-white text-xs font-semibold hover:bg-vvj-green-dark transition">+ Record Manual Sale</button>
+            <button onclick="exportCSV('sales')" class="px-3.5 py-2 rounded-xl bg-white border border-tan-300 text-xs font-medium hover:bg-tan-100 transition">Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Sales Table -->
+        <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-tan-200 font-editorial font-semibold text-base text-ink">Recorded Sales</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-tan-100 text-ink-muted uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="px-4 py-3">Date / Order</th>
+                  <th class="px-4 py-3">Customer &amp; Region</th>
+                  <th class="px-4 py-3">Items</th>
+                  <th class="px-4 py-3">Payment</th>
+                  <th class="px-4 py-3">Total (CAD)</th>
+                </tr>
+              </thead>
+              <tbody id="sellerSalesTbody" class="divide-y divide-tan-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Uploaded Receipts Vault -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+            <h3 class="font-editorial font-semibold text-base text-ink">Upload Receipt</h3>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Date</label>
+              <input id="recDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Vendor / Source *</label>
+              <input id="recVendor" type="text" placeholder="e.g., Estate Sale / Canada Post" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Amount (CAD) *</label>
+              <input id="recAmount" type="number" step="0.01" placeholder="45.00" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Notes</label>
+              <input id="recNotes" type="text" placeholder="Packaging supplies / Brass lot" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Receipt Image (Optional)</label>
+              <input id="recFile" type="file" accept="image/*" class="w-full text-xs text-ink-muted file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-tan-100 file:text-ink file:font-medium" />
+            </div>
+            <button onclick="saveReceipt()" class="w-full py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-ink/90 transition">Save Receipt</button>
+          </div>
+
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-tan-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-tan-200 font-editorial font-semibold text-base text-ink">Uploaded Receipts Vault</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-tan-100 text-ink-muted uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Vendor &amp; Notes</th>
+                    <th class="px-4 py-3">Amount (CAD)</th>
+                    <th class="px-4 py-3 text-right">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="sellerReceiptsTbody" class="divide-y divide-tan-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB D: MILEAGE & REFURBISHMENT ===== -->
+      <section id="tab-mileage" class="seller-tab-panel hidden space-y-6 fade-in">
+        <div>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Mileage &amp; Refurbishment Tracker</h1>
+          <p class="text-xs text-ink-muted">Track sourcing kilometres and restoration supplies. Totals automatically update your Dashboard Net Profit.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Mileage Form & Log -->
+          <div class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-editorial font-semibold text-base text-ink">Log Sourcing Trip (km)</h3>
+                <span class="text-xs font-medium text-vvj-blue" id="mileageRateBadge">$0.70 / km</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-ink-muted mb-1">Date</label>
+                  <input id="milDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ink-muted mb-1">Distance (km) *</label>
+                  <input id="milKm" type="number" step="0.1" placeholder="42.5" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Destination *</label>
+                <input id="milDest" type="text" placeholder="e.g., Old Strathcona Antique Mall" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Purpose</label>
+                <input id="milPurpose" type="text" placeholder="Estate sale sourcing & pickup" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              </div>
+              <button onclick="addMileageLog()" class="w-full py-2.5 rounded-xl bg-vvj-blue text-white text-xs font-semibold hover:bg-vvj-blue-dark transition">Add Trip</button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
+              <div class="px-4 py-3 border-b border-tan-200 flex justify-between items-center text-xs font-semibold">
+                <span>Sourcing Trips</span>
+                <span id="mileageTotalBadge" class="text-vvj-blue"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-tan-100 text-ink-muted text-[11px] uppercase">
+                    <tr><th class="px-3 py-2.5">Date</th><th class="px-3 py-2.5">Destination</th><th class="px-3 py-2.5">km</th><th class="px-3 py-2.5">Deduction</th><th class="px-3 py-2.5"></th></tr>
+                  </thead>
+                  <tbody id="mileageTbody" class="divide-y divide-tan-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Refurbishment Costs Form & Log -->
+          <div class="space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+              <h3 class="font-editorial font-semibold text-base text-ink">Log Refurbishment / Supply Cost</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-ink-muted mb-1">Date</label>
+                  <input id="refDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs text-ink-muted mb-1">Cost (CAD) *</label>
+                  <input id="refCost" type="number" step="0.01" placeholder="18.50" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Linked Inventory Item (Optional)</label>
+                <select id="refItemSelect" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs text-ink-muted mb-1">Description *</label>
+                <input id="refDesc" type="text" placeholder="e.g., Brasso polish, Danish oil, felt pads" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              </div>
+              <button onclick="addRefurbCost()" class="w-full py-2.5 rounded-xl bg-vvj-orange text-white text-xs font-semibold hover:bg-vvj-orange-dark transition">Add Refurb Cost</button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
+              <div class="px-4 py-3 border-b border-tan-200 flex justify-between items-center text-xs font-semibold">
+                <span>Refurbishment &amp; Supply Costs</span>
+                <span id="refurbTotalBadge" class="text-vvj-orange"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-tan-100 text-ink-muted text-[11px] uppercase">
+                    <tr><th class="px-3 py-2.5">Date</th><th class="px-3 py-2.5">Description</th><th class="px-3 py-2.5">Cost</th><th class="px-3 py-2.5"></th></tr>
+                  </thead>
+                  <tbody id="refurbTbody" class="divide-y divide-tan-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB E: DISCOUNTS & EMAIL POPUP ===== -->
+      <section id="tab-discounts" class="seller-tab-panel hidden space-y-6 fade-in">
+        <div>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Discount Codes &amp; Email Sign-Up</h1>
+          <p class="text-xs text-ink-muted">Create custom percentage or CAD dollar discount codes, track redemptions, and configure the buyer email prompt.</p>
+        </div>
+
+        <!-- Create Discount Code Form -->
+        <div class="bg-white p-5 rounded-2xl border border-tan-200">
+          <h3 class="font-editorial font-semibold text-base text-ink mb-3">Create New Discount Code</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Code Name *</label>
+              <input id="dcCode" type="text" placeholder="VINTAGE15" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs uppercase font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Type</label>
+              <select id="dcType" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white">
+                <option value="percent">Percentage (%)</option>
+                <option value="fixed">Fixed Amount ($ CAD)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Value *</label>
+              <input id="dcValue" type="number" step="0.01" placeholder="15" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Expiry Date</label>
+              <input id="dcExpiry" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+            </div>
+            <button onclick="createDiscountCode()" class="py-2 px-4 rounded-xl bg-vvj-green text-white text-xs font-semibold hover:bg-vvj-green-dark transition">
+              + Create Code
+            </button>
+          </div>
+        </div>
+
+        <!-- Discount Codes Table -->
+        <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-tan-200 font-editorial font-semibold text-base text-ink">Active &amp; Past Discount Codes</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-tan-100 text-ink-muted uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="px-4 py-3">Code</th>
+                  <th class="px-4 py-3">Discount</th>
+                  <th class="px-4 py-3">Expiry</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Usage / Saved</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="discountCodesTbody" class="divide-y divide-tan-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Email Popup Configuration & Subscribers -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
+            <h3 class="font-editorial font-semibold text-base text-ink">Buyer Email Sign-Up Popup Settings</h3>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-tan-50 border border-tan-200 cursor-pointer">
+              <span class="text-xs font-medium text-ink">Enable Email Sign-Up Popup on Storefront</span>
+              <input id="popupEnableToggle" type="checkbox" onchange="savePopupSettings()" class="w-4 h-4 accent-vvj-blue" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl bg-tan-50 border border-tan-200 cursor-pointer">
+              <span class="text-xs font-medium text-ink">Offer a Discount Code Upon Sign-Up</span>
+              <input id="popupOfferToggle" type="checkbox" onchange="savePopupSettings()" class="w-4 h-4 accent-vvj-orange" />
+            </label>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Linked Discount Code to Reveal</label>
+              <select id="popupLinkedCodeSelect" onchange="savePopupSettings()" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white"></select>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-editorial font-semibold text-base text-ink">Collected Subscribers (<span id="subscriberCount">0</span>)</h3>
+              <button onclick="exportCSV('subscribers')" class="px-3 py-1.5 rounded-lg bg-tan-100 hover:bg-tan-200 text-xs font-medium">Export CSV</button>
+            </div>
+            <div id="subscribersList" class="space-y-1.5 max-h-52 overflow-y-auto text-xs flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB F: SETTINGS & EXPORTS ===== -->
+      <section id="tab-settings" class="seller-tab-panel hidden space-y-6 fade-in">
+        <div>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Settings &amp; Spreadsheet Center</h1>
+          <p class="text-xs text-ink-muted">Configure authentication security, default shipping &amp; mileage rates, and download spreadsheets.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Authentication Settings -->
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
+            <h3 class="font-editorial font-semibold text-base text-ink">Seller Portal Security Mode</h3>
+            <div class="flex gap-2">
+              <button id="authModePinBtn" onclick="setAuthMode('pin')" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold transition">PIN Access</button>
+              <button id="authModeAccountBtn" onclick="setAuthMode('account')" class="flex-1 py-2.5 rounded-xl border text-xs font-semibold transition">Account Login (Email)</button>
+            </div>
+
+            <div id="settingsPinBox" class="space-y-2 pt-2">
+              <label class="block text-xs text-ink-muted">Current Seller PIN</label>
+              <div class="flex gap-2">
+                <input id="settingsNewPin" type="text" maxlength="8" placeholder="1234" class="flex-1 px-3 py-2 rounded-xl border border-tan-300 text-xs font-mono" />
+                <button onclick="updateSellerPin()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium">Update PIN</button>
+              </div>
+            </div>
+
+            <div id="settingsAccountBox" class="hidden space-y-2.5 pt-2">
+              <p class="text-xs text-ink-muted">Configure your Seller Email &amp; Password for account-based login:</p>
+              <input id="settingsAcctEmail" type="email" placeholder="james@vintageviajames.ca" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              <input id="settingsAcctPass" type="password" placeholder="Set password" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              <button onclick="updateSellerAccount()" class="px-4 py-2 rounded-xl bg-vvj-blue text-white text-xs font-semibold">Save Account Credentials</button>
+            </div>
+          </div>
+
+          <!-- Global Rates & Reset -->
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
+            <h3 class="font-editorial font-semibold text-base text-ink">Global Rates (CAD)</h3>
+            <div>
+              <label class="block text-xs text-ink-muted mb-1">Mileage Deduction Rate ($ CAD / km)</label>
+              <div class="flex gap-2">
+                <input id="settingsMileageRate" type="number" step="0.01" class="flex-1 px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+                <button onclick="updateGlobalRates()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium">Save Rate</button>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-tan-200">
+              <h4 class="text-xs font-semibold text-ink mb-2">Demo Data Management</h4>
+              <button onclick="confirmResetDemoData()" class="px-4 py-2 rounded-xl border border-red-300 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+                Reset All Demo Data
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Downloadable Spreadsheets Center -->
+        <div class="bg-white p-6 rounded-2xl border border-tan-200">
+          <h3 class="font-editorial font-semibold text-lg text-ink mb-1">Downloadable Spreadsheets (.CSV)</h3>
+          <p class="text-xs text-ink-muted mb-4">UTF-8 formatted spreadsheets compatible with Microsoft Excel, Apple Numbers, and Google Sheets.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <button onclick="exportCSV('master')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-vvj-blue">Master Financial Summary</div>
+              <div class="text-xs text-ink-muted mt-0.5">Revenue, COGS, Refurb, Mileage &amp; Net Profit</div>
+            </button>
+            <button onclick="exportCSV('sales')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-vvj-green">Sales Report</div>
+              <div class="text-xs text-ink-muted mt-0.5">All orders, regions, payment types &amp; totals</div>
+            </button>
+            <button onclick="exportCSV('inventory')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-vvj-orange">Inventory Valuation</div>
+              <div class="text-xs text-ink-muted mt-0.5">All items, acquisition costs &amp; regional shipping</div>
+            </button>
+            <button onclick="exportCSV('refurb')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-ink">Expenses &amp; Refurbishment</div>
+              <div class="text-xs text-ink-muted mt-0.5">Restoration supplies &amp; uploaded receipts</div>
+            </button>
+            <button onclick="exportCSV('mileage')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-ink">Sourcing Mileage Log</div>
+              <div class="text-xs text-ink-muted mt-0.5">Dates, destinations, km &amp; CAD deductions</div>
+            </button>
+            <button onclick="exportCSV('subscribers')" class="p-4 rounded-xl bg-tan-50 hover:bg-tan-100 border border-tan-200 text-left transition">
+              <div class="font-semibold text-sm text-ink">Email Subscribers</div>
+              <div class="text-xs text-ink-muted mt-0.5">Mailing list sign-ups &amp; dates</div>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== ADD / EDIT ITEM MODAL ==================== -->
+  <div id="itemModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-ink/55 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-tan-300 fade-in my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="itemModalTitle" class="font-editorial text-xl font-bold text-ink">Upload Vintage Item</h3>
+        <button onclick="closeItemModal()" class="p-1.5 rounded-lg text-ink-muted hover:bg-tan-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block text-ink-muted mb-1">Item Title *</label>
+          <input id="itemTitleInput" type="text" placeholder="e.g., 1960s Solid Brass Sunburst Mirror" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Category *</label>
+          <select id="itemCategoryInput" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Era / Provenance</label>
+          <input id="itemEraInput" type="text" placeholder="e.g., 1960s, England" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Condition</label>
+          <input id="itemConditionInput" type="text" placeholder="e.g., Excellent vintage patina" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Status</label>
+          <select id="itemStatusInput" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white">
+            <option value="Available">Available</option>
+            <option value="Sold">Sold</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-ink-muted mb-1">Description</label>
+          <textarea id="itemDescInput" rows="2" placeholder="Describe craftsmanship, dimensions, and history..." class="w-full px-3 py-2 rounded-xl border border-tan-300"></textarea>
+        </div>
+
+        <!-- Pricing & Costs -->
+        <div>
+          <label class="block text-ink-muted mb-1">Sale Price (CAD) *</label>
+          <input id="itemPriceInput" type="number" step="0.01" placeholder="145.00" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-ink-muted mb-1">Purchase Cost</label>
+            <input id="itemCostInput" type="number" step="0.01" placeholder="40.00" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+          </div>
+          <div>
+            <label class="block text-ink-muted mb-1">Refurb Cost</label>
+            <input id="itemRefurbInput" type="number" step="0.01" placeholder="12.00" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+          </div>
+        </div>
+
+        <!-- Regional Shipping -->
+        <div class="sm:col-span-2 bg-tan-50 p-3 rounded-xl border border-tan-200">
+          <div class="font-semibold text-ink mb-2">Dynamic Regional Shipping Rates (CAD)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><label class="block text-[11px] text-ink-muted">Canada</label><input id="shipCA" type="number" step="0.01" value="18" class="w-full px-2 py-1.5 rounded-lg border border-tan-300 bg-white" /></div>
+            <div><label class="block text-[11px] text-ink-muted">United States</label><input id="shipUS" type="number" step="0.01" value="28" class="w-full px-2 py-1.5 rounded-lg border border-tan-300 bg-white" /></div>
+            <div><label class="block text-[11px] text-ink-muted">UK &amp; Europe</label><input id="shipEU" type="number" step="0.01" value="48" class="w-full px-2 py-1.5 rounded-lg border border-tan-300 bg-white" /></div>
+            <div><label class="block text-[11px] text-ink-muted">Rest of World</label><input id="shipROW" type="number" step="0.01" value="62" class="w-full px-2 py-1.5 rounded-lg border border-tan-300 bg-white" /></div>
+          </div>
+        </div>
+
+        <!-- Photo Upload / URL -->
+        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block text-ink-muted mb-1">Upload Photo</label>
+            <input id="itemImageFile" type="file" accept="image/*" onchange="handleItemImageUpload(this)" class="w-full text-xs text-ink-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-tan-100" />
+          </div>
+          <div>
+            <label class="block text-ink-muted mb-1">Or Image URL</label>
+            <input id="itemImageUrl" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5 pt-4 border-t border-tan-200">
+        <button onclick="closeItemModal()" class="px-4 py-2 rounded-xl border border-tan-300 text-xs font-medium">Cancel</button>
+        <button onclick="saveInventoryItem()" class="px-5 py-2 rounded-xl bg-vvj-orange text-white text-xs font-semibold hover:bg-vvj-orange-dark">Save Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANUAL SALE MODAL ==================== -->
+  <div id="manualSaleModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-ink/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-tan-300 fade-in">
+      <h3 class="font-editorial text-xl font-bold text-ink mb-4">Record Manual / In-Person Sale</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-ink-muted mb-1">Customer Name *</label>
+          <input id="msCustomer" type="text" placeholder="Walk-in / Etsy Buyer" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Item Description *</label>
+          <input id="msItems" type="text" placeholder="e.g., Vintage Brass Candlesticks" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-ink-muted mb-1">Total Sale (CAD) *</label>
+            <input id="msTotal" type="number" step="0.01" placeholder="85.00" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+          </div>
+          <div>
+            <label class="block text-ink-muted mb-1">Region</label>
+            <select id="msRegion" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white">
+              <option value="Canada">Canada</option>
+              <option value="United States">United States</option>
+              <option value="UK & Europe">UK &amp; Europe</option>
+              <option value="Rest of World">Rest of World</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-ink-muted mb-1">Payment Method</label>
+          <select id="msPayment" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white">
+            <option value="Etsy / Online">Etsy / Online</option>
+            <option value="Cash / In-Person">Cash / In-Person</option>
+            <option value="Interac e-Transfer">Interac e-Transfer</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeManualSaleModal()" class="px-4 py-2 rounded-xl border border-tan-300 text-xs font-medium">Cancel</button>
+        <button onclick="saveManualSale()" class="px-4 py-2 rounded-xl bg-vvj-green text-white text-xs font-semibold">Record Sale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT LIGHTBOX MODAL ==================== -->
+  <div id="receiptLightbox" class="fixed inset-0 z-[90] hidden items-center justify-center bg-ink/80 p-4" onclick="this.classList.add('hidden'); this.classList.remove('flex');">
+    <div class="max-w-xl w-full bg-white rounded-2xl p-4 text-center" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="Receipt Preview" class="max-h-[75vh] mx-auto rounded-xl object-contain" />
+      <button onclick="document.getElementById('receiptLightbox').classList.add('hidden'); document.getElementById('receiptLightbox').classList.remove('flex');" class="mt-3 px-4 py-1.5 rounded-lg bg-ink text-white text-xs">Close</button>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'vvj_platform_state_v1';
+
+    // Default Seed State for VintageViaJames
+    function getDefaultState() {
+      return {
+        categories: ['Brass & Metalware', 'Glassware', 'Ceramics', 'Furniture', 'Textiles', 'Collectibles'],
+        inventory: [
+          {
+            id: 'inv-1',
+            title: '1960s Solid Brass Sunburst Wall Mirror',
+            category: 'Brass & Metalware',
+            era: 'c. 1965, Italy',
+            condition: 'Warm aged patina, original convex glass',
+            description: 'A luminous mid-century solid brass sunburst mirror with alternating hand-cast rays. Cleaned and polished to preserve its authentic antique lustre.',
+            price: 245.00,
+            purchaseCost: 85.00,
+            refurbCost: 14.00,
+            shipping: { 'Canada': 22, 'United States': 34, 'UK & Europe': 58, 'Rest of World': 72 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/F6E2C8/231F1D?text=Brass+Sunburst+Mirror'
+          },
+          {
+            id: 'inv-2',
+            title: 'Amber Pressed Glass Apothecary Decanter',
+            category: 'Glassware',
+            era: '1970s, Canada',
+            condition: 'Mint, no chips or clouding',
+            description: 'Rich amberina-toned vintage glass decanter with original faceted stopper. Catches afternoon sunlight beautifully on a bar cart or windowsill.',
+            price: 78.00,
+            purchaseCost: 22.00,
+            refurbCost: 4.00,
+            shipping: { 'Canada': 16, 'United States': 24, 'UK & Europe': 42, 'Rest of World': 54 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/E8641B/FDFBF8?text=Amber+Glass+Decanter'
+          },
+          {
+            id: 'inv-3',
+            title: 'Hand-Thrown Cobalt Glaze Stoneware Pitcher',
+            category: 'Ceramics',
+            era: '1950s, Studio Pottery',
+            condition: 'Excellent, signed on base',
+            description: 'Substantial mid-century stoneware pitcher finished in a deep royal cobalt glaze with subtle iron speckling along the spout.',
+            price: 115.00,
+            purchaseCost: 38.00,
+            refurbCost: 5.00,
+            shipping: { 'Canada': 18, 'United States': 28, 'UK & Europe': 48, 'Rest of World': 60 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/2952CC/FDFBF8?text=Cobalt+Stoneware+Pitcher'
+          },
+          {
+            id: 'inv-4',
+            title: 'Teak Mid-Century Magazine Rack Side Table',
+            category: 'Furniture',
+            era: '1960s, Denmark',
+            condition: 'Restored with Danish oil',
+            description: 'Sleek solid teak side table featuring a woven cane lower sling for vinyl records or magazines. Gently sanded and oiled by hand.',
+            price: 320.00,
+            purchaseCost: 110.00,
+            refurbCost: 28.00,
+            shipping: { 'Canada': 45, 'United States': 65, 'UK & Europe': 110, 'Rest of World': 135 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/ECD2B2/231F1D?text=Teak+Side+Table'
+          },
+          {
+            id: 'inv-5',
+            title: 'Hand-Woven Emerald & Ochre Wool Kilim Cushion',
+            category: 'Textiles',
+            era: '1970s, Anatolian',
+            condition: 'Professionally cleaned, vibrant dye',
+            description: 'Authentic vintage hand-loomed wool kilim front with natural cotton backing and concealed brass zipper. Includes feather insert.',
+            price: 94.00,
+            purchaseCost: 30.00,
+            refurbCost: 12.00,
+            shipping: { 'Canada': 14, 'United States': 20, 'UK & Europe': 35, 'Rest of World': 45 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/229A67/FDFBF8?text=Vintage+Kilim+Cushion'
+          },
+          {
+            id: 'inv-6',
+            title: 'Antique Brass Pocket Compass with Leather Case',
+            category: 'Collectibles',
+            era: 'c. 1920s, London',
+            condition: 'Working needle, lovely patina',
+            description: 'Pocket-sized surveyor compass housed in its original stitched saddle leather pouch. A tactile desk curiosity for collectors.',
+            price: 135.00,
+            purchaseCost: 48.00,
+            refurbCost: 6.00,
+            shipping: { 'Canada': 12, 'United States': 18, 'UK & Europe': 30, 'Rest of World': 38 },
+            status: 'Available',
+            image: 'https://placehold.co/600x500/F6E2C8/231F1D?text=Antique+Brass+Compass'
+          }
+        ],
+        sales: [
+          { id: 'ORD-1041', date: '2026-11-18', customer: 'Claire Bennett', region: 'Canada', items: 'Pair of Victorian Brass Candlesticks', category: 'Brass & Metalware', payment: 'Credit / Debit Card', subtotal: 140, shipping: 18, discount: 14, total: 144 },
+          { id: 'ORD-1042', date: '2026-12-02', customer: 'Marcus Reed', region: 'United States', items: 'Murano Emerald Glass Bowl', category: 'Glassware', payment: 'PayPal', subtotal: 185, shipping: 28, discount: 0, total: 213 },
+          { id: 'ORD-1043', date: '2026-12-14', customer: 'Sophie Laurent', region: 'UK & Europe', items: 'Delft Blue Ceramic Vase', category: 'Ceramics', payment: 'Apple Pay', subtotal: 120, shipping: 48, discount: 25, total: 143 }
+        ],
+        receipts: [
+          { id: 'rec-1', date: '2026-11-12', vendor: 'Edmonton Estate Liquidation', amount: 145.00, notes: 'Brass mirror & compass lot', image: '' },
+          { id: 'rec-2', date: '2026-12-01', vendor: 'Canada Post Business', amount: 46.50, notes: 'Double-wall boxes & bubble wrap', image: '' }
+        ],
+        mileage: [
+          { id: 'mil-1', date: '2026-11-12', destination: 'Sherwood Park Estate Sale', km: 34.5, purpose: 'Sourcing brass & ceramics' },
+          { id: 'mil-2', date: '2026-11-28', destination: 'Old Strathcona Antique Mall', km: 52.0, purpose: 'Glassware & textile pickup' },
+          { id: 'mil-3', date: '2026-12-10', destination: 'St. Albert Barn Auction', km: 68.4, purpose: 'Mid-century teak furniture' }
+        ],
+        refurbCosts: [
+          { id: 'ref-1', date: '2026-11-14', itemId: 'inv-1', description: 'Brasso metal polish & microfiber cloths', cost: 14.00 },
+          { id: 'ref-2', date: '2026-12-11', itemId: 'inv-4', description: 'Watco Danish Oil & 400-grit sandpaper', cost: 28.00 }
+        ],
+        discounts: [
+          { id: 'dc-1', code: 'WELCOME10', type: 'percent', value: 10, expiry: '2027-12-31', active: true, uses: 1, totalSaved: 14.00 },
+          { id: 'dc-2', code: 'SUMMER25CAD', type: 'fixed', value: 25, expiry: '2027-08-31', active: true, uses: 1, totalSaved: 25.00 }
+        ],
+        subscribers: [
+          { email: 'collector.anne@example.ca', date: '2026-11-20' },
+          { email: 'heritage.home@example.com', date: '2026-12-08' }
+        ],
+        popupSettings: {
+          enabled: true,
+          offerDiscount: true,
+          linkedCodeId: 'dc-1'
+        },
+        auth: {
+          mode: 'pin', // 'pin' or 'account'
+          pin: '1234',
+          email: 'james@vintageviajames.ca',
+          password: 'vintage2026'
+        },
+        settings: {
+          mileageRate: 0.70
+        }
+      };
+    }
+
+    let state = loadState();
+    let selectedRegion = 'Canada';
+    let selectedCategory = 'All';
+    let cart = [];
+    let appliedDiscount = null;
+    let selectedPaymentMethod = 'Credit / Debit Card';
+    let tempUploadedItemImage = '';
+    let financeChartInstance = null;
+    let categoryChartInstance = null;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return JSON.parse(raw);
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtCAD(num) {
+      return '$' + Number(num || 0).toFixed(2) + ' CAD';
+    }
+
+    // ==================== TOAST & CONFIRM HELPERS ====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-ink text-white',
+        success: 'bg-vvj-green text-white',
+        warning: 'bg-vvj-orange text-white',
+        error: 'bg-red-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirmCancelBtn').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+    };
+    document.getElementById('confirmOkBtn').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+      if (confirmCallback) confirmCallback();
+    };
+
+    // ==================== BUYER STOREFRONT LOGIC ====================
+    function scrollToShop() {
+      document.getElementById('shopCatalogSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onBuyerRegionChange(region) {
+      selectedRegion = region;
+      document.getElementById('buyerRegionSelect').value = region;
+      document.getElementById('checkoutRegionSelect').value = region;
+      renderBuyerCatalog();
+      renderCartDrawer();
+      showToast(`Shipping estimates updated for ${region}`, 'info');
+    }
+
+    function renderBuyerCategories() {
+      const container = document.getElementById('buyerCategoryPills');
+      const cats = ['All', ...state.categories];
+      container.innerHTML = cats.map(cat => {
+        const active = selectedCategory === cat;
+        return `<button onclick="selectBuyerCategory('${cat.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition border ${
+          active
+            ? 'bg-ink text-white border-ink shadow-xs'
+            : 'bg-white text-ink-muted border-tan-300 hover:border-ink/40 hover:text-ink'
+        }">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectBuyerCategory(cat) {
+      selectedCategory = cat;
+      renderBuyerCategories();
+      renderBuyerCatalog();
+    }
+
+    function renderBuyerCatalog() {
+      const search = (document.getElementById('buyerSearchInput').value || '').toLowerCase().trim();
+      const sort = document.getElementById('buyerSortSelect').value;
+
+      let items = state.inventory.filter(i => i.status === 'Available');
+      document.getElementById('heroAvailableCount').textContent = items.length;
+
+      if (selectedCategory !== 'All') {
+        items = items.filter(i => i.category === selectedCategory);
+      }
+      if (search) {
+        items = items.filter(i =>
+          i.title.toLowerCase().includes(search) ||
+          i.category.toLowerCase().includes(search) ||
+          (i.era || '').toLowerCase().includes(search) ||
+          (i.description || '').toLowerCase().includes(search)
+        );
+      }
+
+      if (sort === 'price-asc') items.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') items.sort((a, b) => b.price - a.price);
+
+      document.getElementById('catalogCountLabel').textContent = `${items.length} curated piece${items.length === 1 ? '' : 's'}`;
+      const grid = document.getElementById('buyerProductGrid');
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 bg-white rounded-2xl border border-tan-200">
+          <p class="font-editorial text-xl text-ink mb-1">No vintage pieces found</p>
+          <p class="text-xs text-ink-muted">Try adjusting your category filter or search term.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const shipCost = item.shipping?.[selectedRegion] ?? 20;
+        const inCart = cart.some(c => c.id === item.id);
+        return `
+          <article class="group bg-white rounded-2xl border border-tan-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+            <div onclick="openProductDetail('${item.id}')" class="relative aspect-[4/3] bg-tan-100 overflow-hidden cursor-pointer">
+              <img src="${item.image}" alt="${item.title}" onerror="this.src='https://placehold.co/600x500/F6E2C8/231F1D?text=Vintage+Find'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[11px] font-semibold text-ink shadow-xs">${item.category}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] text-ink-muted font-medium mb-1">${item.era || 'Vintage'}</div>
+                <h3 onclick="openProductDetail('${item.id}')" class="font-editorial font-semibold text-base text-ink leading-snug mb-2 cursor-pointer hover:text-vvj-blue transition">${item.title}</h3>
+              </div>
+              <div class="pt-3 border-t border-tan-100">
+                <div class="flex items-baseline justify-between mb-3">
+                  <span class="text-base font-bold text-ink">${fmtCAD(item.price)}</span>
+                  <span class="text-[11px] text-ink-muted">+ $${Number(shipCost).toFixed(0)} ship (${selectedRegion.split(' ')[0]})</span>
+                </div>
+                <button onclick="addToCart('${item.id}')" ${inCart ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-semibold transition ${
+                  inCart
+                    ? 'bg-vvj-green/15 text-vvj-green cursor-default'
+                    : 'bg-tan-100 hover:bg-ink hover:text-white text-ink'
+                }">
+                  ${inCart ? '✓ In Your Bag' : 'Add to Bag'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openProductDetail(id) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('pdImage').src = item.image;
+      document.getElementById('pdCategoryBadge').textContent = item.category;
+      document.getElementById('pdTitle').textContent = item.title;
+      document.getElementById('pdEra').textContent = item.era || 'Vintage Era';
+      document.getElementById('pdCondition').textContent = item.condition || 'Curated Vintage';
+      document.getElementById('pdPrice').textContent = fmtCAD(item.price);
+      document.getElementById('pdDescription').textContent = item.description || 'One-of-a-kind curated antique from VintageViaJames.';
+      document.getElementById('pdSelectedRegionLabel').textContent = `Active: ${selectedRegion}`;
+
+      const shipGrid = document.getElementById('pdShippingGrid');
+      shipGrid.innerHTML = ['Canada', 'United States', 'UK & Europe', 'Rest of World'].map(r => `
+        <div class="flex justify-between px-2 py-1 rounded-lg ${r === selectedRegion ? 'bg-tan-200/70 font-semibold text-ink' : ''}">
+          <span>${r}</span>
+          <span>$${Number(item.shipping?.[r] ?? 20).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      const btn = document.getElementById('pdAddToCartBtn');
+      const inCart = cart.some(c => c.id === item.id);
+      btn.textContent = inCart ? 'Already in Your Bag' : 'Add to Shopping Bag';
+      btn.onclick = () => { addToCart(item.id); closeProductDetail(); openCartDrawer(); };
+
+      const modal = document.getElementById('productDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductDetail() {
+      const modal = document.getElementById('productDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== CART & CHECKOUT ====================
+    function addToCart(id) {
+      const item = state.inventory.find(i => i.id === id && i.status === 'Available');
+      if (!item) return;
+      if (cart.some(c => c.id === id)) {
+        showToast('This one-of-a-kind piece is already in your bag.', 'info');
+        return;
+      }
+      cart.push(item);
+      updateCartBadge();
+      renderBuyerCatalog();
+      renderCartDrawer();
+      showToast(`Added "${item.title}" to your bag`, 'success');
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateCartBadge();
+      renderBuyerCatalog();
+      renderCartDrawer();
+    }
+
+    function updateCartBadge() {
+      document.getElementById('cartCountBadge').textContent = cart.length;
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      selectPaymentMethod(selectedPaymentMethod);
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        const active = btn.dataset.method === method;
+        btn.className = `pay-method-btn px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+          active ? 'bg-ink text-white border-ink' : 'bg-tan-50 text-ink border-tan-300 hover:bg-tan-100'
+        }`;
+      });
+      document.getElementById('cardPaymentFields').classList.toggle('hidden', method !== 'Credit / Debit Card');
+      document.getElementById('expressPaymentNotice').classList.toggle('hidden', method === 'Credit / Debit Card');
+    }
+
+    function formatCardNumber(input) {
+      let v = input.value.replace(/\D/g, '').substring(0, 16);
+      input.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function applyCheckoutDiscount() {
+      const codeStr = document.getElementById('checkoutDiscountInput').value.trim().toUpperCase();
+      const fb = document.getElementById('checkoutDiscountFeedback');
+      if (!codeStr) {
+        appliedDiscount = null;
+        fb.innerHTML = '';
+        renderCartDrawer();
+        return;
+      }
+      const found = state.discounts.find(d => d.code.toUpperCase() === codeStr);
+      const today = new Date().toISOString().split('T')[0];
+      if (!found) {
+        appliedDiscount = null;
+        fb.innerHTML = '<span class="text-red-600">Invalid discount code.</span>';
+      } else if (!found.active) {
+        appliedDiscount = null;
+        fb.innerHTML = '<span class="text-red-600">This discount code is currently inactive.</span>';
+      } else if (found.expiry && found.expiry < today) {
+        appliedDiscount = null;
+        fb.innerHTML = '<span class="text-red-600">This discount code has expired.</span>';
+      } else {
+        appliedDiscount = found;
+        const desc = found.type === 'percent' ? `${found.value}% off` : `${fmtCAD(found.value)} off`;
+        fb.innerHTML = `<span class="text-vvj-green font-medium">✓ Code ${found.code} applied (${desc})!</span>`;
+      }
+      renderCartDrawer();
+    }
+
+    function calculateCartTotals() {
+      const subtotal = cart.reduce((s, i) => s + Number(i.price), 0);
+      const shipping = cart.reduce((s, i) => s + Number(i.shipping?.[selectedRegion] ?? 20), 0);
+      let discountAmt = 0;
+      if (appliedDiscount) {
+        discountAmt = appliedDiscount.type === 'percent'
+          ? subtotal * (Number(appliedDiscount.value) / 100)
+          : Math.min(subtotal, Number(appliedDiscount.value));
+      }
+      const total = Math.max(0, subtotal + shipping - discountAmt);
+      return { subtotal, shipping, discountAmt, total };
+    }
+
+    function renderCartDrawer() {
+      const list = document.getElementById('cartItemsList');
+      const formWrap = document.getElementById('checkoutFormWrapper');
+      const footer = document.getElementById('cartDrawerFooter');
+
+      if (!cart.length) {
+        list.innerHTML = `<div class="text-center py-12 bg-white rounded-2xl border border-tan-200">
+          <p class="font-editorial text-lg text-ink mb-1">Your bag is empty</p>
+          <p class="text-xs text-ink-muted">Explore our curated vintage pieces to add them here.</p>
+        </div>`;
+        formWrap.classList.add('hidden');
+        footer.classList.add('hidden');
+        return;
+      }
+
+      formWrap.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      list.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-tan-200">
+          <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover bg-tan-100 shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-xs text-ink truncate">${item.title}</div>
+            <div class="text-[11px] text-ink-muted">${item.category}</div>
+            <div class="text-xs font-bold text-ink mt-1">${fmtCAD(item.price)}</div>
+          </div>
+          <button onclick="removeFromCart('${item.id}')" class="p-1.5 text-ink-muted hover:text-red-600 text-xs">✕</button>
+        </div>
+      `).join('');
+
+      const { subtotal, shipping, discountAmt, total } = calculateCartTotals();
+      document.getElementById('summarySubtotal').textContent = fmtCAD(subtotal);
+      document.getElementById('summaryRegionName').textContent = selectedRegion;
+      document.getElementById('summaryShipping').textContent = fmtCAD(shipping);
+      document.getElementById('summaryTotal').textContent = fmtCAD(total);
+      document.getElementById('checkoutBtnTotal').textContent = fmtCAD(total);
+
+      const discRow = document.getElementById('summaryDiscountRow');
+      if (appliedDiscount && discountAmt > 0) {
+        discRow.classList.remove('hidden');
+        discRow.classList.add('flex');
+        document.getElementById('summaryDiscountCode').textContent = appliedDiscount.code;
+        document.getElementById('summaryDiscountAmount').textContent = '-' + fmtCAD(discountAmt);
+      } else {
+        discRow.classList.add('hidden');
+        discRow.classList.remove('flex');
+      }
+    }
+
+    function submitBuyerOrder() {
+      const name = document.getElementById('checkoutName').value.trim();
+      const email = document.getElementById('checkoutEmail').value.trim();
+      const address = document.getElementById('checkoutAddress').value.trim();
+      if (!name || !email || !address) {
+        showToast('Please fill in your name, email, and shipping address.', 'warning');
+        return;
+      }
+
+      const { subtotal, shipping, discountAmt, total } = calculateCartTotals();
+      const orderId = 'ORD-' + Math.floor(1050 + Math.random() * 8900);
+      const today = new Date().toISOString().split('T')[0];
+
+      // Mark items as Sold
+      cart.forEach(cartItem => {
+        const inv = state.inventory.find(i => i.id === cartItem.id);
+        if (inv) inv.status = 'Sold';
+      });
+
+      // Update discount stats
+      if (appliedDiscount) {
+        const dc = state.discounts.find(d => d.id === appliedDiscount.id);
+        if (dc) {
+          dc.uses = (dc.uses || 0) + 1;
+          dc.totalSaved = Number((dc.totalSaved || 0) + discountAmt);
+        }
+      }
+
+      // Log Sale
+      state.sales.unshift({
+        id: orderId,
+        date: today,
+        customer: name,
+        region: selectedRegion,
+        items: cart.map(c => c.title).join(', '),
+        category: cart[0]?.category || 'Collectibles',
+        payment: selectedPaymentMethod,
+        subtotal,
+        shipping,
+        discount: discountAmt,
+        total
+      });
+
+      saveState();
+
+      // Show Confirmation Receipt
+      document.getElementById('orderReceiptDetails').innerHTML = `
+        <div class="flex justify-between"><span class="text-ink-muted">Order ID:</span><span class="font-mono font-bold">${orderId}</span></div>
+        <div class="flex justify-between"><span class="text-ink-muted">Customer:</span><span class="font-medium">${name}</span></div>
+        <div class="flex justify-between"><span class="text-ink-muted">Region:</span><span>${selectedRegion}</span></div>
+        <div class="flex justify-between"><span class="text-ink-muted">Payment:</span><span>${selectedPaymentMethod}</span></div>
+        <div class="flex justify-between pt-2 border-t border-tan-200 font-bold text-ink"><span>Total Paid:</span><span>${fmtCAD(total)}</span></div>
+      `;
+
+      cart = [];
+      appliedDiscount = null;
+      document.getElementById('checkoutDiscountInput').value = '';
+      document.getElementById('checkoutDiscountFeedback').innerHTML = '';
+      updateCartBadge();
+      closeCartDrawer();
+      renderBuyerCatalog();
+
+      const conf = document.getElementById('orderConfirmationModal');
+      conf.classList.remove('hidden');
+      conf.classList.add('flex');
+    }
+
+    function closeOrderConfirmation() {
+      const conf = document.getElementById('orderConfirmationModal');
+      conf.classList.add('hidden');
+      conf.classList.remove('flex');
+    }
+
+    // ==================== EMAIL SIGN-UP POPUP ====================
+    function openEmailPopup(force = false) {
+      if (!force && !state.popupSettings.enabled) return;
+      const linked = state.discounts.find(d => d.id === state.popupSettings.linkedCodeId && d.active);
+      const offerOn = state.popupSettings.offerDiscount && linked;
+
+      document.getElementById('emailModalBadge').textContent = offerOn ? 'Exclusive Offer' : "Collector's Club";
+      document.getElementById('emailModalHeadline').textContent = offerOn
+        ? `Enjoy ${linked.type === 'percent' ? linked.value + '% Off' : fmtCAD(linked.value) + ' Off'} Your First Find`
+        : 'Join VintageViaJames';
+      document.getElementById('emailModalSubtext').textContent = offerOn
+        ? 'Sign up for our collector dispatch to reveal your instant discount code.'
+        : 'Get early access to newly restored antiques and estate arrivals.';
+
+      document.getElementById('emailSignupFormArea').classList.remove('hidden');
+      document.getElementById('emailSignupSuccessArea').classList.add('hidden');
+      document.getElementById('popupEmailInput').value = '';
+
+      const modal = document.getElementById('emailSignupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmailPopup() {
+      const modal = document.getElementById('emailSignupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitEmailSignup() {
+      const email = document.getElementById('popupEmailInput').value.trim();
+      if (!email || !email.includes('@')) {
+        showToast('Please enter a valid email address.', 'warning');
+        return;
+      }
+      if (!state.subscribers.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+        state.subscribers.unshift({ email, date: new Date().toISOString().split('T')[0] });
+        saveState();
+      }
+      document.getElementById('emailSignupFormArea').classList.add('hidden');
+      document.getElementById('emailSignupSuccessArea').classList.remove('hidden');
+
+      const linked = state.discounts.find(d => d.id === state.popupSettings.linkedCodeId && d.active);
+      const codeBox = document.getElementById('emailRevealedCodeBox');
+      if (state.popupSettings.offerDiscount && linked) {
+        codeBox.classList.remove('hidden');
+        document.getElementById('emailRevealedCode').textContent = linked.code;
+      } else {
+        codeBox.classList.add('hidden');
+      }
+    }
+
+    // ==================== SELLER AUTH GATE ====================
+    function openSellerGate() {
+      document.getElementById('gateErrorMsg').classList.add('hidden');
+      document.getElementById('gatePinInput').value = '';
+      document.getElementById('gateEmailInput').value = '';
+      document.getElementById('gatePasswordInput').value = '';
+
+      const isPin = state.auth.mode === 'pin';
+      document.getElementById('gateModeSubtitle').textContent = isPin ? 'PIN Access Required' : 'Seller Account Login';
+      document.getElementById('gatePinPanel').classList.toggle('hidden', !isPin);
+      document.getElementById('gateAccountPanel').classList.toggle('hidden', isPin);
+
+      const modal = document.getElementById('sellerGateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSellerGate() {
+      const modal = document.getElementById('sellerGateModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function appendPin(digit) {
+      const inp = document.getElementById('gatePinInput');
+      if (inp.value.length < 8) inp.value += digit;
+    }
+
+    function clearPin() {
+      document.getElementById('gatePinInput').value = '';
+    }
+
+    function verifySellerAuth() {
+      const err = document.getElementById('gateErrorMsg');
+      if (state.auth.mode === 'pin') {
+        const entered = document.getElementById('gatePinInput').value;
+        if (entered === state.auth.pin) {
+          enterSellerPortal();
+        } else {
+          err.textContent = 'Incorrect PIN. Please try again.';
+          err.classList.remove('hidden');
+        }
+      } else {
+        const em = document.getElementById('gateEmailInput').value.trim();
+        const pw = document.getElementById('gatePasswordInput').value;
+        if (em.toLowerCase() === state.auth.email.toLowerCase() && pw === state.auth.password) {
+          enterSellerPortal();
+        } else {
+          err.textContent = 'Invalid email or password.';
+          err.classList.remove('hidden');
+        }
+      }
+    }
+
+    function enterSellerPortal() {
+      closeSellerGate();
+      document.getElementById('buyerView').classList.add('hidden');
+      const sv = document.getElementById('sellerView');
+      sv.classList.remove('hidden');
+      sv.classList.add('flex');
+      switchSellerTab('dashboard');
+      showToast('Welcome back to VintageViaJames Seller Studio', 'success');
+    }
+
+    function exitSellerPortal() {
+      const sv = document.getElementById('sellerView');
+      sv.classList.add('hidden');
+      sv.classList.remove('flex');
+      document.getElementById('buyerView').classList.remove('hidden');
+      renderBuyerCategories();
+      renderBuyerCatalog();
+    }
+
+    function switchSellerTab(tabName) {
+      document.querySelectorAll('.seller-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.seller-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `seller-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+          active ? 'bg-tan-200 text-ink font-semibold' : 'text-ink-muted hover:bg-tan-100 hover:text-ink'
+        }`;
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'inventory') { renderSellerCategories(); renderSellerInventory(); }
+      if (tabName === 'sales') { renderSellerSales(); renderSellerReceipts(); }
+      if (tabName === 'mileage') { renderMileageAndRefurb(); }
+      if (tabName === 'discounts') { renderDiscountsAndEmail(); }
+      if (tabName === 'settings') { renderSettings(); }
+    }
+
+    // ==================== SELLER DASHBOARD & CHARTS ====================
+    function computeFinancials() {
+      const grossSales = state.sales.reduce((s, o) => s + Number(o.total || 0), 0);
+      const soldItemsCost = state.inventory.filter(i => i.status === 'Sold').reduce((s, i) => s + Number(i.purchaseCost || 0), 0);
+      const totalRefurb = state.refurbCosts.reduce((s, r) => s + Number(r.cost || 0), 0);
+      const totalKm = state.mileage.reduce((s, m) => s + Number(m.km || 0), 0);
+      const mileageDeduction = totalKm * Number(state.settings.mileageRate || 0.70);
+      const netProfit = grossSales - soldItemsCost - totalRefurb - mileageDeduction;
+      const activeItems = state.inventory.filter(i => i.status === 'Available').length;
+      const soldItems = state.inventory.filter(i => i.status === 'Sold').length;
+      const discountsRedeemed = state.discounts.reduce((s, d) => s + Number(d.uses || 0), 0);
+      return { grossSales, soldItemsCost, totalRefurb, totalKm, mileageDeduction, netProfit, activeItems, soldItems, discountsRedeemed };
+    }
+
+    function renderDashboard() {
+      const f = computeFinancials();
+      document.getElementById('dashboardKpiGrid').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border border-tan-200">
+          <div class="text-[11px] uppercase tracking-wider text-ink-muted font-medium">Gross Sales</div>
+          <div class="text-xl font-bold text-vvj-blue mt-1">${fmtCAD(f.grossSales)}</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-tan-200">
+          <div class="text-[11px] uppercase tracking-wider text-ink-muted font-medium">Net Profit</div>
+          <div class="text-xl font-bold text-vvj-green mt-1">${fmtCAD(f.netProfit)}</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-tan-200">
+          <div class="text-[11px] uppercase tracking-wider text-ink-muted font-medium">Active / Sold</div>
+          <div class="text-xl font-bold text-ink mt-1">${f.activeItems} <span class="text-sm font-normal text-ink-muted">/ ${f.soldItems} sold</span></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-tan-200">
+          <div class="text-[11px] uppercase tracking-wider text-ink-muted font-medium">Sourcing Mileage</div>
+          <div class="text-xl font-bold text-vvj-orange mt-1">${f.totalKm.toFixed(1)} km</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-tan-200 col-span-2 lg:col-span-1">
+          <div class="text-[11px] uppercase tracking-wider text-ink-muted font-medium">Discounts Used</div>
+          <div class="text-xl font-bold text-ink mt-1">${f.discountsRedeemed}</div>
+        </div>
+      `;
+
+      // Bar Chart
+      const ctxBar = document.getElementById('financeBarChart').getContext('2d');
+      if (financeChartInstance) financeChartInstance.destroy();
+      financeChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: ['Gross Sales', 'Item Costs', 'Refurb Costs', 'Mileage Ded.', 'Net Profit'],
+          datasets: [{
+            label: 'CAD $',
+            data: [f.grossSales, f.soldItemsCost, f.totalRefurb, f.mileageDeduction, f.netProfit],
+            backgroundColor: ['#2952CC', '#6E655E', '#E8641B', '#DFBC92', '#229A67'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // Doughnut Chart
+      const catMap = {};
+      state.sales.forEach(s => {
+        const c = s.category || 'Other';
+        catMap[c] = (catMap[c] || 0) + Number(s.total || 0);
+      });
+      const ctxDonut = document.getElementById('categoryDoughnutChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catMap),
+          datasets: [{
+            data: Object.values(catMap),
+            backgroundColor: ['#2952CC', '#E8641B', '#229A67', '#DFBC92', '#6E655E', '#231F1D'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // ==================== INVENTORY & CATEGORIES ====================
+    function renderSellerCategories() {
+      const container = document.getElementById('sellerCategoriesList');
+      container.innerHTML = state.categories.map((cat, idx) => `
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tan-100 border border-tan-300 text-xs font-medium text-ink">
+          <span>${cat}</span>
+          <button onclick="deleteCategory(${idx})" title="Remove category" class="text-ink-muted hover:text-red-600 ml-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addCategory() {
+      const inp = document.getElementById('newCategoryInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (state.categories.includes(val)) {
+        showToast('Category already exists.', 'warning');
+        return;
+      }
+      state.categories.push(val);
+      inp.value = '';
+      saveState();
+      renderSellerCategories();
+      showToast(`Category "${val}" added`, 'success');
+    }
+
+    function deleteCategory(idx) {
+      const cat = state.categories[idx];
+      openConfirm('Delete Category', `Remove "${cat}" from categories? Existing items will keep their label until edited.`, () => {
+        state.categories.splice(idx, 1);
+        saveState();
+        renderSellerCategories();
+        showToast(`Removed category "${cat}"`, 'info');
+      });
+    }
+
+    function renderSellerInventory() {
+      const q = (document.getElementById('sellerInvSearch').value || '').toLowerCase();
+      const filtered = state.inventory.filter(i => i.title.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+      document.getElementById('sellerInvSummary').textContent = `${filtered.length} items shown`;
+
+      document.getElementById('sellerInventoryTbody').innerHTML = filtered.map(item => `
+        <tr class="hover:bg-tan-50/70">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-3">
+              <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-tan-100 shrink-0" />
+              <div>
+                <div class="font-semibold text-ink">${item.title}</div>
+                <div class="text-[11px] text-ink-muted">${item.era || ''}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-ink-muted">${item.category}</td>
+          <td class="px-4 py-3 font-semibold text-ink">${fmtCAD(item.price)}</td>
+          <td class="px-4 py-3 text-ink-muted">${fmtCAD((item.purchaseCost || 0) + (item.refurbCost || 0))}</td>
+          <td class="px-4 py-3">
+            <button onclick="cycleItemStatus('${item.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+              item.status === 'Available' ? 'bg-vvj-green/15 text-vvj-green' :
+              item.status === 'Sold' ? 'bg-vvj-blue/15 text-vvj-blue' : 'bg-tan-200 text-ink-muted'
+            }">${item.status}</button>
+          </td>
+          <td class="px-4 py-3 text-right space-x-2">
+            <button onclick="openItemModal('${item.id}')" class="text-vvj-blue hover:underline font-medium">Edit</button>
+            <button onclick="deleteInventoryItem('${item.id}')" class="text-red-600 hover:underline font-medium">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function cycleItemStatus(id) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      const order = ['Available', 'Sold', 'Draft'];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      renderSellerInventory();
+    }
+
+    function openItemModal(editId = null) {
+      tempUploadedItemImage = '';
+      const catSel = document.getElementById('itemCategoryInput');
+      catSel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      document.getElementById('editItemId').value = editId || '';
+      document.getElementById('itemModalTitle').textContent = editId ? 'Edit Vintage Item' : 'Upload Vintage Item';
+
+      if (editId) {
+        const item = state.inventory.find(i => i.id === editId);
+        document.getElementById('itemTitleInput').value = item.title;
+        catSel.value = item.category;
+        document.getElementById('itemEraInput').value = item.era || '';
+        document.getElementById('itemConditionInput').value = item.condition || '';
+        document.getElementById('itemStatusInput').value = item.status;
+        document.getElementById('itemDescInput').value = item.description || '';
+        document.getElementById('itemPriceInput').value = item.price;
+        document.getElementById('itemCostInput').value = item.purchaseCost || 0;
+        document.getElementById('itemRefurbInput').value = item.refurbCost || 0;
+        document.getElementById('shipCA').value = item.shipping?.['Canada'] ?? 18;
+        document.getElementById('shipUS').value = item.shipping?.['United States'] ?? 28;
+        document.getElementById('shipEU').value = item.shipping?.['UK & Europe'] ?? 48;
+        document.getElementById('shipROW').value = item.shipping?.['Rest of World'] ?? 62;
+        document.getElementById('itemImageUrl').value = item.image || '';
+      } else {
+        ['itemTitleInput', 'itemEraInput', 'itemConditionInput', 'itemDescInput', 'itemPriceInput', 'itemCostInput', 'itemRefurbInput', 'itemImageUrl'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('itemStatusInput').value = 'Available';
+      }
+
+      const modal = document.getElementById('itemModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('itemModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleItemImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { tempUploadedItemImage = e.target.result; showToast('Photo loaded!', 'success'); };
+      reader.readAsDataURL(file);
+    }
+
+    function saveInventoryItem() {
+      const title = document.getElementById('itemTitleInput').value.trim();
+      const price = parseFloat(document.getElementById('itemPriceInput').value);
+      if (!title || isNaN(price)) {
+        showToast('Please enter a title and valid CAD price.', 'warning');
+        return;
+      }
+
+      const editId = document.getElementById('editItemId').value;
+      const payload = {
+        id: editId || 'inv-' + Date.now(),
+        title,
+        category: document.getElementById('itemCategoryInput').value,
+        era: document.getElementById('itemEraInput').value.trim(),
+        condition: document.getElementById('itemConditionInput').value.trim(),
+        status: document.getElementById('itemStatusInput').value,
+        description: document.getElementById('itemDescInput').value.trim(),
+        price,
+        purchaseCost: parseFloat(document.getElementById('itemCostInput').value) || 0,
+        refurbCost: parseFloat(document.getElementById('itemRefurbInput').value) || 0,
+        shipping: {
+          'Canada': parseFloat(document.getElementById('shipCA').value) || 18,
+          'United States': parseFloat(document.getElementById('shipUS').value) || 28,
+          'UK & Europe': parseFloat(document.getElementById('shipEU').value) || 48,
+          'Rest of World': parseFloat(document.getElementById('shipROW').value) || 62
+        },
+        image: tempUploadedItemImage || document.getElementById('itemImageUrl').value.trim() || `https://placehold.co/600x500/F6E2C8/231F1D?text=${encodeURIComponent(title.slice(0, 18))}`
+      };
+
+      if (editId) {
+        const idx = state.inventory.findIndex(i => i.id === editId);
+        if (idx > -1) state.inventory[idx] = payload;
+      } else {
+        state.inventory.unshift(payload);
+      }
+
+      saveState();
+      closeItemModal();
+      renderSellerInventory();
+      showToast('Inventory item saved!', 'success');
+    }
+
+    function deleteInventoryItem(id) {
+      openConfirm('Delete Item', 'Permanently remove this item from inventory?', () => {
+        state.inventory = state.inventory.filter(i => i.id !== id);
+        saveState();
+        renderSellerInventory();
+        showToast('Item deleted', 'info');
+      });
+    }
+
+    // ==================== SALES & RECEIPTS ====================
+    function renderSellerSales() {
+      document.getElementById('sellerSalesTbody').innerHTML = state.sales.map(s => `
+        <tr class="hover:bg-tan-50/70">
+          <td class="px-4 py-3"><div class="font-mono font-semibold text-ink">${s.id}</div><div class="text-[11px] text-ink-muted">${s.date}</div></td>
+          <td class="px-4 py-3"><div class="font-medium text-ink">${s.customer}</div><div class="text-[11px] text-ink-muted">${s.region}</div></td>
+          <td class="px-4 py-3 text-ink-muted max-w-xs truncate">${s.items}</td>
+          <td class="px-4 py-3 text-ink-muted">${s.payment}</td>
+          <td class="px-4 py-3 font-bold text-vvj-green">${fmtCAD(s.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openManualSaleModal() {
+      const m = document.getElementById('manualSaleModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeManualSaleModal() {
+      const m = document.getElementById('manualSaleModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveManualSale() {
+      const customer = document.getElementById('msCustomer').value.trim();
+      const items = document.getElementById('msItems').value.trim();
+      const total = parseFloat(document.getElementById('msTotal').value);
+      if (!customer || !items || isNaN(total)) {
+        showToast('Please fill in customer, items, and total.', 'warning');
+        return;
+      }
+      state.sales.unshift({
+        id: 'MAN-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toISOString().split('T')[0],
+        customer,
+        region: document.getElementById('msRegion').value,
+        items,
+        category: 'Collectibles',
+        payment: document.getElementById('msPayment').value,
+        subtotal: total,
+        shipping: 0,
+        discount: 0,
+        total
+      });
+      saveState();
+      closeManualSaleModal();
+      renderSellerSales();
+      showToast('Manual sale recorded!', 'success');
+    }
+
+    function renderSellerReceipts() {
+      document.getElementById('sellerReceiptsTbody').innerHTML = state.receipts.map(r => `
+        <tr class="hover:bg-tan-50/70">
+          <td class="px-4 py-3 text-ink-muted">${r.date}</td>
+          <td class="px-4 py-3"><div class="font-medium text-ink">${r.vendor}</div><div class="text-[11px] text-ink-muted">${r.notes || ''}</div></td>
+          <td class="px-4 py-3 font-semibold text-ink">${fmtCAD(r.amount)}</td>
+          <td class="px-4 py-3 text-right">
+            ${r.image ? `<button onclick="previewReceipt('${r.id}')" class="text-vvj-blue hover:underline font-medium">View Image</button>` : '<span class="text-ink-light">No file</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function saveReceipt() {
+      const vendor = document.getElementById('recVendor').value.trim();
+      const amount = parseFloat(document.getElementById('recAmount').value);
+      if (!vendor || isNaN(amount)) {
+        showToast('Enter vendor and CAD amount.', 'warning');
+        return;
+      }
+      const date = document.getElementById('recDate').value || new Date().toISOString().split('T')[0];
+      const notes = document.getElementById('recNotes').value.trim();
+      const fileInput = document.getElementById('recFile');
+
+      const finish = (imgData) => {
+        state.receipts.unshift({ id: 'rec-' + Date.now(), date, vendor, amount, notes, image: imgData });
+        saveState();
+        document.getElementById('recVendor').value = '';
+        document.getElementById('recAmount').value = '';
+        document.getElementById('recNotes').value = '';
+        fileInput.value = '';
+        renderSellerReceipts();
+        showToast('Receipt saved to vault!', 'success');
+      };
+
+      if (fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => finish(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finish('');
+      }
+    }
+
+    function previewReceipt(id) {
+      const rec = state.receipts.find(r => r.id === id);
+      if (!rec || !rec.image) return;
+      document.getElementById('lightboxImg').src = rec.image;
+      const lb = document.getElementById('receiptLightbox');
+      lb.classList.remove('hidden'); lb.classList.add('flex');
+    }
+
+    // ==================== MILEAGE & REFURBISHMENT ====================
+    function renderMileageAndRefurb() {
+      const rate = Number(state.settings.mileageRate || 0.70);
+      document.getElementById('mileageRateBadge').textContent = `$${rate.toFixed(2)} / km`;
+
+      const totalKm = state.mileage.reduce((s, m) => s + Number(m.km), 0);
+      document.getElementById('mileageTotalBadge').textContent = `${totalKm.toFixed(1)} km (${fmtCAD(totalKm * rate)})`;
+
+      document.getElementById('mileageTbody').innerHTML = state.mileage.map(m => `
+        <tr>
+          <td class="px-3 py-2.5 text-ink-muted">${m.date}</td>
+          <td class="px-3 py-2.5"><div class="font-medium text-ink">${m.destination}</div><div class="text-[10px] text-ink-muted">${m.purpose || ''}</div></td>
+          <td class="px-3 py-2.5 font-semibold">${Number(m.km).toFixed(1)}</td>
+          <td class="px-3 py-2.5 text-vvj-blue font-medium">${fmtCAD(m.km * rate)}</td>
+          <td class="px-3 py-2.5 text-right"><button onclick="deleteMileage('${m.id}')" class="text-ink-muted hover:text-red-600">✕</button></td>
+        </tr>
+      `).join('');
+
+      const itemSel = document.getElementById('refItemSelect');
+      itemSel.innerHTML = `<option value="">General Shop Supplies</option>` + state.inventory.map(i => `<option value="${i.id}">${i.title}</option>`).join('');
+
+      const totalRef = state.refurbCosts.reduce((s, r) => s + Number(r.cost), 0);
+      document.getElementById('refurbTotalBadge').textContent = fmtCAD(totalRef);
+
+      document.getElementById('refurbTbody').innerHTML = state.refurbCosts.map(r => `
+        <tr>
+          <td class="px-3 py-2.5 text-ink-muted">${r.date}</td>
+          <td class="px-3 py-2.5 font-medium text-ink">${r.description}</td>
+          <td class="px-3 py-2.5 text-vvj-orange font-semibold">${fmtCAD(r.cost)}</td>
+          <td class="px-3 py-2.5 text-right"><button onclick="deleteRefurb('${r.id}')" class="text-ink-muted hover:text-red-600">✕</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addMileageLog() {
+      const km = parseFloat(document.getElementById('milKm').value);
+      const dest = document.getElementById('milDest').value.trim();
+      if (isNaN(km) || !dest) { showToast('Enter distance (km) and destination.', 'warning'); return; }
+      state.mileage.unshift({
+        id: 'mil-' + Date.now(),
+        date: document.getElementById('milDate').value || new Date().toISOString().split('T')[0],
+        destination: dest,
+        km,
+        purpose: document.getElementById('milPurpose').value.trim()
+      });
+      saveState();
+      document.getElementById('milKm').value = '';
+      document.getElementById('milDest').value = '';
+      document.getElementById('milPurpose').value = '';
+      renderMileageAndRefurb();
+      showToast('Sourcing trip logged!', 'success');
+    }
+
+    function deleteMileage(id) {
+      state.mileage = state.mileage.filter(m => m.id !== id);
+      saveState();
+      renderMileageAndRefurb();
+    }
+
+    function addRefurbCost() {
+      const cost = parseFloat(document.getElementById('refCost').value);
+      const desc = document.getElementById('refDesc').value.trim();
+      if (isNaN(cost) || !desc) { showToast('Enter cost and description.', 'warning'); return; }
+      state.refurbCosts.unshift({
+        id: 'ref-' + Date.now(),
+        date: document.getElementById('refDate').value || new Date().toISOString().split('T')[0],
+        itemId: document.getElementById('refItemSelect').value,
+        description: desc,
+        cost
+      });
+      saveState();
+      document.getElementById('refCost').value = '';
+      document.getElementById('refDesc').value = '';
+      renderMileageAndRefurb();
+      showToast('Refurbishment cost added!', 'success');
+    }
+
+    function deleteRefurb(id) {
+      state.refurbCosts = state.refurbCosts.filter(r => r.id !== id);
+      saveState();
+      renderMileageAndRefurb();
+    }
+
+    // ==================== DISCOUNTS & EMAIL POPUP ====================
+    function renderDiscountsAndEmail() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('discountCodesTbody').innerHTML = state.discounts.map(d => {
+        const isExpired = d.expiry && d.expiry < today;
+        return `
+          <tr class="hover:bg-tan-50/70">
+            <td class="px-4 py-3 font-mono font-bold text-ink">${d.code}</td>
+            <td class="px-4 py-3 font-medium">${d.type === 'percent' ? d.value + '% Off' : fmtCAD(d.value) + ' Off'}</td>
+            <td class="px-4 py-3 text-ink-muted">${d.expiry || 'No Expiry'} ${isExpired ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold">Expired</span>' : ''}</td>
+            <td class="px-4 py-3">
+              <button onclick="toggleDiscountActive('${d.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${d.active ? 'bg-vvj-green/15 text-vvj-green' : 'bg-tan-200 text-ink-muted'}">
+                ${d.active ? 'Active' : 'Inactive'}
+              </button>
+            </td>
+            <td class="px-4 py-3 text-ink-muted">${d.uses || 0} uses &bull; ${fmtCAD(d.totalSaved || 0)}</td>
+            <td class="px-4 py-3 text-right">
+              <button onclick="deleteDiscountCode('${d.id}')" class="text-red-600 hover:underline font-medium">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('popupEnableToggle').checked = state.popupSettings.enabled;
+      document.getElementById('popupOfferToggle').checked = state.popupSettings.offerDiscount;
+      const sel = document.getElementById('popupLinkedCodeSelect');
+      sel.innerHTML = state.discounts.map(d => `<option value="${d.id}">${d.code} (${d.type === 'percent' ? d.value + '%' : '$' + d.value + ' CAD'})</option>`).join('');
+      sel.value = state.popupSettings.linkedCodeId || '';
+
+      document.getElementById('subscriberCount').textContent = state.subscribers.length;
+      document.getElementById('subscribersList').innerHTML = state.subscribers.map(s => `
+        <div class="flex justify-between px-3 py-2 rounded-xl bg-tan-50 border border-tan-200">
+          <span class="font-medium text-ink">${s.email}</span>
+          <span class="text-ink-muted">${s.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function createDiscountCode() {
+      const code = document.getElementById('dcCode').value.trim().toUpperCase();
+      const type = document.getElementById('dcType').value;
+      const value = parseFloat(document.getElementById('dcValue').value);
+      const expiry = document.getElementById('dcExpiry').value;
+      if (!code || isNaN(value) || value <= 0) {
+        showToast('Enter a valid code name and value.', 'warning');
+        return;
+      }
+      state.discounts.unshift({ id: 'dc-' + Date.now(), code, type, value, expiry, active: true, uses: 0, totalSaved: 0 });
+      saveState();
+      document.getElementById('dcCode').value = '';
+      document.getElementById('dcValue').value = '';
+      renderDiscountsAndEmail();
+      showToast(`Discount code ${code} created!`, 'success');
+    }
+
+    function toggleDiscountActive(id) {
+      const dc = state.discounts.find(d => d.id === id);
+      if (dc) { dc.active = !dc.active; saveState(); renderDiscountsAndEmail(); }
+    }
+
+    function deleteDiscountCode(id) {
+      state.discounts = state.discounts.filter(d => d.id !== id);
+      saveState();
+      renderDiscountsAndEmail();
+    }
+
+    function savePopupSettings() {
+      state.popupSettings.enabled = document.getElementById('popupEnableToggle').checked;
+      state.popupSettings.offerDiscount = document.getElementById('popupOfferToggle').checked;
+      state.popupSettings.linkedCodeId = document.getElementById('popupLinkedCodeSelect').value;
+      saveState();
+      showToast('Email popup settings updated', 'success');
+    }
+
+    // ==================== SETTINGS & CSV EXPORTS ====================
+    function renderSettings() {
+      const isPin = state.auth.mode === 'pin';
+      document.getElementById('authModePinBtn').className = `flex-1 py-2.5 rounded-xl border text-xs font-semibold transition ${isPin ? 'bg-ink text-white border-ink' : 'bg-tan-50 text-ink border-tan-300'}`;
+      document.getElementById('authModeAccountBtn').className = `flex-1 py-2.5 rounded-xl border text-xs font-semibold transition ${!isPin ? 'bg-ink text-white border-ink' : 'bg-tan-50 text-ink border-tan-300'}`;
+      document.getElementById('settingsPinBox').classList.toggle('hidden', !isPin);
+      document.getElementById('settingsAccountBox').classList.toggle('hidden', isPin);
+
+      document.getElementById('settingsNewPin').value = state.auth.pin;
+      document.getElementById('settingsAcctEmail').value = state.auth.email;
+      document.getElementById('settingsAcctPass').value = state.auth.password;
+      document.getElementById('settingsMileageRate').value = state.settings.mileageRate;
+    }
+
+    function setAuthMode(mode) {
+      state.auth.mode = mode;
+      saveState();
+      renderSettings();
+      showToast(`Authentication switched to ${mode === 'pin' ? 'PIN Access' : 'Account Login'}`, 'info');
+    }
+
+    function updateSellerPin() {
+      const pin = document.getElementById('settingsNewPin').value.trim();
+      if (pin.length < 4) { showToast('PIN must be at least 4 characters.', 'warning'); return; }
+      state.auth.pin = pin;
+      saveState();
+      showToast('Seller PIN updated!', 'success');
+    }
+
+    function updateSellerAccount() {
+      const email = document.getElementById('settingsAcctEmail').value.trim();
+      const pass = document.getElementById('settingsAcctPass').value;
+      if (!email || !pass) { showToast('Enter both email and password.', 'warning'); return; }
+      state.auth.email = email;
+      state.auth.password = pass;
+      saveState();
+      showToast('Account credentials saved!', 'success');
+    }
+
+    function updateGlobalRates() {
+      const rate = parseFloat(document.getElementById('settingsMileageRate').value);
+      if (isNaN(rate) || rate <= 0) return;
+      state.settings.mileageRate = rate;
+      saveState();
+      showToast(`Mileage rate updated to $${rate.toFixed(2)}/km`, 'success');
+    }
+
+    function confirmResetDemoData() {
+      openConfirm('Reset Demo Data', 'This will restore all VintageViaJames demo inventory, sales, mileage, and settings. Continue?', () => {
+        state = getDefaultState();
+        saveState();
+        renderDashboard();
+        renderSettings();
+        showToast('Demo data restored!', 'success');
+      });
+    }
+
+    // UTF-8 BOM CSV Exporter
+    function exportCSV(type) {
+      let headers = [];
+      let rows = [];
+      let filename = `VintageViaJames_${type}_${new Date().toISOString().split('T')[0]}.csv`;
+
+      if (type === 'sales') {
+        headers = ['Order ID', 'Date', 'Customer', 'Region', 'Items', 'Payment Method', 'Subtotal (CAD)', 'Shipping (CAD)', 'Discount (CAD)', 'Total (CAD)'];
+        rows = state.sales.map(s => [s.id, s.date, s.customer, s.region, s.items, s.payment, s.subtotal, s.shipping, s.discount, s.total]);
+      } else if (type === 'inventory') {
+        headers = ['ID', 'Title', 'Category', 'Era', 'Status', 'Sale Price (CAD)', 'Purchase Cost (CAD)', 'Refurb Cost (CAD)', 'Ship Canada', 'Ship US', 'Ship UK/EU', 'Ship ROW'];
+        rows = state.inventory.map(i => [i.id, i.title, i.category, i.era, i.status, i.price, i.purchaseCost, i.refurbCost, i.shipping?.['Canada'], i.shipping?.['United States'], i.shipping?.['UK & Europe'], i.shipping?.['Rest of World']]);
+      } else if (type === 'refurb') {
+        headers = ['Type', 'Date', 'Vendor/Description', 'Amount (CAD)'];
+        rows = [
+          ...state.refurbCosts.map(r => ['Refurbishment', r.date, r.description, r.cost]),
+          ...state.receipts.map(r => ['Receipt', r.date, `${r.vendor} (${r.notes || ''})`, r.amount])
+        ];
+      } else if (type === 'mileage') {
+        const rate = state.settings.mileageRate || 0.70;
+        headers = ['Date', 'Destination', 'Purpose', 'Distance (km)', 'Rate (CAD/km)', 'Deduction (CAD)'];
+        rows = state.mileage.map(m => [m.date, m.destination, m.purpose, m.km, rate, (m.km * rate).toFixed(2)]);
+      } else if (type === 'subscribers') {
+        headers = ['Email', 'Sign-Up Date'];
+        rows = state.subscribers.map(s => [s.email, s.date]);
+      } else if (type === 'master') {
+        const f = computeFinancials();
+        headers = ['Metric', 'Value'];
+        rows = [
+          ['Gross Sales (CAD)', f.grossSales.toFixed(2)],
+          ['Sold Items Acquisition Cost (CAD)', f.soldItemsCost.toFixed(2)],
+          ['Total Refurbishment Costs (CAD)', f.totalRefurb.toFixed(2)],
+          ['Total Sourcing Mileage (km)', f.totalKm.toFixed(1)],
+          ['Mileage Deduction (CAD)', f.mileageDeduction.toFixed(2)],
+          ['Net Profit (CAD)', f.netProfit.toFixed(2)],
+          ['Active Inventory Count', f.activeItems],
+          ['Sold Inventory Count', f.soldItems]
+        ];
+      }
+
+      const escapeCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvContent = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`, 'success');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footerYear').textContent = new Date().getFullYear();
+      renderBuyerCategories();
+      renderBuyerCatalog();
+      updateCartBadge();
+
+      // Show Email Popup once per session if enabled
+      if (state.popupSettings.enabled && !sessionStorage.getItem('vvj_popup_seen')) {
+        setTimeout(() => {
+          sessionStorage.setItem('vvj_popup_seen', '1');
+          openEmailPopup(false);
+        }, 3500);
+      }
+    });
+  </script>
+</body>
+</html>
