@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VintageViaJames — Curated Vintage & Antique Goods</title>
+  <title>VintageViaJames — Curated Vintage &amp; Antique Goods</title>
+  <meta id="metaDescription" name="description" content="Curated antique and vintage goods from VintageViaJames. Hand-sourced brassware, glassware, ceramics, furniture, and collectibles shipped worldwide from Canada." />
+  <meta id="metaKeywords" name="keywords" content="vintage, antiques, brassware, mid-century modern, Canadian vintage, VintageViaJames" />
+  <meta id="ogTitle" property="og:title" content="VintageViaJames — Curated Vintage &amp; Antique Goods" />
+  <meta id="ogDescription" property="og:description" content="Discover one-of-a-kind vintage and antique finds, thoughtfully curated in Canada." />
+  <meta id="ogImage" property="og:image" content="https://i.etsystatic.com/54610699/r/isla/f56727/81482560/isla_100x100.81482560_iyc4lw1o.jpg" />
+  <script id="productJsonLd" type="application/ld+json">{}</script>
   <!-- Google Fonts: Playfair Display (Editorial Serif) & Inter (Clean Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -329,7 +335,10 @@
               <span id="pdCondition" class="px-2.5 py-0.5 rounded-md bg-tan-100 font-medium text-ink"></span>
             </div>
             <div class="text-2xl font-bold text-ink mb-4" id="pdPrice"></div>
-            <p id="pdDescription" class="text-sm text-ink-muted leading-relaxed mb-5"></p>
+            <p id="pdDescription" class="text-sm text-ink-muted leading-relaxed mb-4"></p>
+
+            <!-- SEO Tags Display -->
+            <div id="pdTags" class="flex flex-wrap gap-1.5 mb-4"></div>
 
             <!-- Dynamic Regional Shipping Breakdown -->
             <div class="bg-tan-50 rounded-xl p-3.5 border border-tan-200 mb-5">
@@ -341,9 +350,15 @@
             </div>
           </div>
 
-          <button id="pdAddToCartBtn" class="w-full py-3 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-ink/90 transition shadow-sm">
-            Add to Shopping Bag
-          </button>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button id="pdAddToCartBtn" class="flex-1 py-3 rounded-xl bg-ink text-white text-sm font-semibold hover:bg-ink/90 transition shadow-sm">
+              Add to Shopping Bag
+            </button>
+            <button id="pdCopyLinkBtn" type="button" class="px-4 py-3 rounded-xl bg-tan-100 hover:bg-tan-200 border border-tan-300 text-ink text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <span>Copy Link</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -809,44 +824,68 @@
           <p class="text-xs text-ink-muted">Track sourcing kilometres and restoration supplies. Totals automatically update your Dashboard Net Profit.</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Mileage Form & Log -->
-          <div class="space-y-4">
-            <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-editorial font-semibold text-base text-ink">Log Sourcing Trip (km)</h3>
-                <span class="text-xs font-medium text-vvj-blue" id="mileageRateBadge">$0.70 / km</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs text-ink-muted mb-1">Date</label>
-                  <input id="milDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-                </div>
-                <div>
-                  <label class="block text-xs text-ink-muted mb-1">Distance (km) *</label>
-                  <input id="milKm" type="number" step="0.1" placeholder="42.5" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs text-ink-muted mb-1">Destination *</label>
-                <input id="milDest" type="text" placeholder="e.g., Old Strathcona Antique Mall" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-              </div>
-              <div>
-                <label class="block text-xs text-ink-muted mb-1">Purpose</label>
-                <input id="milPurpose" type="text" placeholder="Estate sale sourcing & pickup" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-              </div>
-              <button onclick="addMileageLog()" class="w-full py-2.5 rounded-xl bg-vvj-blue text-white text-xs font-semibold hover:bg-vvj-blue-dark transition">Add Trip</button>
+        <!-- Quick-Log Thrift & Sourcing Trips Bar -->
+        <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-editorial font-semibold text-base text-ink">Quick-Log Thrift &amp; Sourcing Trips</h3>
+              <p class="text-[11px] text-ink-muted">Pick a date and click any location preset to auto-populate your mileage log.</p>
             </div>
-
-            <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
-              <div class="px-4 py-3 border-b border-tan-200 flex justify-between items-center text-xs font-semibold">
-                <span>Sourcing Trips</span>
-                <span id="mileageTotalBadge" class="text-vvj-blue"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-tan-50 border border-tan-300 rounded-xl px-2.5 py-1.5">
+                <label for="quickLogDate" class="text-[11px] font-medium text-ink-muted">Trip Date:</label>
+                <input id="quickLogDate" type="date" class="bg-transparent text-xs font-medium text-ink focus:outline-none" />
               </div>
-              <div class="overflow-x-auto">
+              <button onclick="openMileagePresetsModal()" class="px-3 py-2 rounded-xl bg-tan-100 hover:bg-tan-200 border border-tan-300 text-ink text-xs font-semibold transition">
+                ✎ Manage Presets
+              </button>
+            </div>
+          </div>
+          <div id="quickMileagePresetsBar" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Mileage Tracker Card -->
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-editorial font-semibold text-base text-ink">Sourcing Mileage Log</h3>
+              <span id="mileageRateBadge" class="px-2.5 py-1 rounded-lg bg-tan-100 text-vvj-blue font-semibold text-xs">$0.70 / km</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-ink-muted mb-1">Date</label>
+                <input id="milDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+              <div>
+                <label class="block text-ink-muted mb-1">Distance (km) *</label>
+                <input id="milKm" type="number" step="0.1" placeholder="24.5" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-ink-muted mb-1">Destination / Event *</label>
+                <input id="milDest" type="text" placeholder="e.g., Sherwood Park Estate Sale" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-ink-muted mb-1">Purpose / Notes</label>
+                <input id="milPurpose" type="text" placeholder="e.g., Sourcing brass &amp; glassware" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+            </div>
+            <button onclick="addMileageLog()" class="w-full py-2.5 rounded-xl bg-vvj-blue text-white text-xs font-semibold hover:bg-vvj-blue-dark transition">Log Trip</button>
+
+            <div class="pt-3 border-t border-tan-200">
+              <div class="flex items-center justify-between mb-2 text-xs">
+                <span class="font-semibold text-ink">Trip History</span>
+                <span id="mileageTotalBadge" class="font-semibold text-vvj-blue">0.0 km ($0.00 CAD)</span>
+              </div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
                 <table class="w-full text-left text-xs">
-                  <thead class="bg-tan-100 text-ink-muted text-[11px] uppercase">
-                    <tr><th class="px-3 py-2.5">Date</th><th class="px-3 py-2.5">Destination</th><th class="px-3 py-2.5">km</th><th class="px-3 py-2.5">Deduction</th><th class="px-3 py-2.5"></th></tr>
+                  <thead class="bg-tan-100 text-ink-muted text-[10px] uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Date</th>
+                      <th class="px-3 py-2">Destination</th>
+                      <th class="px-3 py-2">km</th>
+                      <th class="px-3 py-2">Deduction</th>
+                      <th class="px-3 py-2"></th>
+                    </tr>
                   </thead>
                   <tbody id="mileageTbody" class="divide-y divide-tan-100"></tbody>
                 </table>
@@ -854,40 +893,43 @@
             </div>
           </div>
 
-          <!-- Refurbishment Costs Form & Log -->
-          <div class="space-y-4">
-            <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
-              <h3 class="font-editorial font-semibold text-base text-ink">Log Refurbishment / Supply Cost</h3>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs text-ink-muted mb-1">Date</label>
-                  <input id="refDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-                </div>
-                <div>
-                  <label class="block text-xs text-ink-muted mb-1">Cost (CAD) *</label>
-                  <input id="refCost" type="number" step="0.01" placeholder="18.50" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs text-ink-muted mb-1">Linked Inventory Item (Optional)</label>
-                <select id="refItemSelect" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white"></select>
-              </div>
-              <div>
-                <label class="block text-xs text-ink-muted mb-1">Description *</label>
-                <input id="refDesc" type="text" placeholder="e.g., Brasso polish, Danish oil, felt pads" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
-              </div>
-              <button onclick="addRefurbCost()" class="w-full py-2.5 rounded-xl bg-vvj-orange text-white text-xs font-semibold hover:bg-vvj-orange-dark transition">Add Refurb Cost</button>
+          <!-- Refurbishment & Supply Costs Card -->
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-editorial font-semibold text-base text-ink">Refurbishment &amp; Supply Costs</h3>
+              <span id="refurbTotalBadge" class="px-2.5 py-1 rounded-lg bg-tan-100 text-vvj-orange font-semibold text-xs">$0.00 CAD</span>
             </div>
-
-            <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
-              <div class="px-4 py-3 border-b border-tan-200 flex justify-between items-center text-xs font-semibold">
-                <span>Refurbishment &amp; Supply Costs</span>
-                <span id="refurbTotalBadge" class="text-vvj-orange"></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-ink-muted mb-1">Date</label>
+                <input id="refDate" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
               </div>
-              <div class="overflow-x-auto">
+              <div>
+                <label class="block text-ink-muted mb-1">Cost (CAD) *</label>
+                <input id="refCost" type="number" step="0.01" placeholder="18.50" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-ink-muted mb-1">Linked Item (Optional)</label>
+                <select id="refItemSelect" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white"></select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-ink-muted mb-1">Supply / Repair Description *</label>
+                <input id="refDesc" type="text" placeholder="e.g., Brass polish, Danish oil, replacement shade" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
+              </div>
+            </div>
+            <button onclick="addRefurbCost()" class="w-full py-2.5 rounded-xl bg-vvj-orange text-white text-xs font-semibold hover:bg-vvj-orange-dark transition">Log Expense</button>
+
+            <div class="pt-3 border-t border-tan-200">
+              <div class="font-semibold text-xs text-ink mb-2">Logged Refurbishment Expenses</div>
+              <div class="overflow-x-auto max-h-60 overflow-y-auto">
                 <table class="w-full text-left text-xs">
-                  <thead class="bg-tan-100 text-ink-muted text-[11px] uppercase">
-                    <tr><th class="px-3 py-2.5">Date</th><th class="px-3 py-2.5">Description</th><th class="px-3 py-2.5">Cost</th><th class="px-3 py-2.5"></th></tr>
+                  <thead class="bg-tan-100 text-ink-muted text-[10px] uppercase">
+                    <tr>
+                      <th class="px-3 py-2">Date</th>
+                      <th class="px-3 py-2">Description</th>
+                      <th class="px-3 py-2">Cost</th>
+                      <th class="px-3 py-2"></th>
+                    </tr>
                   </thead>
                   <tbody id="refurbTbody" class="divide-y divide-tan-100"></tbody>
                 </table>
@@ -900,40 +942,40 @@
       <!-- ===== TAB E: DISCOUNTS & EMAIL POPUP ===== -->
       <section id="tab-discounts" class="seller-tab-panel hidden space-y-6 fade-in">
         <div>
-          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Discount Codes &amp; Email Sign-Up</h1>
-          <p class="text-xs text-ink-muted">Create custom percentage or CAD dollar discount codes, track redemptions, and configure the buyer email prompt.</p>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Discounts &amp; Email Collector's List</h1>
+          <p class="text-xs text-ink-muted">Create percentage or CAD discount codes, track redemptions, and configure your storefront email sign-up prompt.</p>
         </div>
 
         <!-- Create Discount Code Form -->
-        <div class="bg-white p-5 rounded-2xl border border-tan-200">
-          <h3 class="font-editorial font-semibold text-base text-ink mb-3">Create New Discount Code</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+          <h3 class="font-editorial font-semibold text-base text-ink">Create New Discount Code</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
             <div>
-              <label class="block text-xs text-ink-muted mb-1">Code Name *</label>
-              <input id="dcCode" type="text" placeholder="VINTAGE15" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs uppercase font-mono" />
+              <label class="block text-ink-muted mb-1">Code Name *</label>
+              <input id="dcCode" type="text" placeholder="e.g., VINTAGE15" class="w-full px-3 py-2 rounded-xl border border-tan-300 uppercase font-mono" />
             </div>
             <div>
-              <label class="block text-xs text-ink-muted mb-1">Type</label>
-              <select id="dcType" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white">
+              <label class="block text-ink-muted mb-1">Discount Type</label>
+              <select id="dcType" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white">
                 <option value="percent">Percentage (%)</option>
                 <option value="fixed">Fixed Amount ($ CAD)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs text-ink-muted mb-1">Value *</label>
-              <input id="dcValue" type="number" step="0.01" placeholder="15" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              <label class="block text-ink-muted mb-1">Value *</label>
+              <input id="dcValue" type="number" step="0.01" placeholder="15" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
             </div>
             <div>
-              <label class="block text-xs text-ink-muted mb-1">Expiry Date</label>
-              <input id="dcExpiry" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs" />
+              <label class="block text-ink-muted mb-1">Expiry Date (Optional)</label>
+              <input id="dcExpiry" type="date" class="w-full px-3 py-2 rounded-xl border border-tan-300" />
             </div>
-            <button onclick="createDiscountCode()" class="py-2 px-4 rounded-xl bg-vvj-green text-white text-xs font-semibold hover:bg-vvj-green-dark transition">
-              + Create Code
-            </button>
+            <div class="flex items-end">
+              <button onclick="createDiscountCode()" class="w-full py-2 rounded-xl bg-vvj-green text-white font-semibold hover:bg-vvj-green-dark transition">+ Create Code</button>
+            </div>
           </div>
         </div>
 
-        <!-- Discount Codes Table -->
+        <!-- Discount Tracking Table -->
         <div class="bg-white rounded-2xl border border-tan-200 overflow-hidden">
           <div class="px-5 py-3.5 border-b border-tan-200 font-editorial font-semibold text-base text-ink">Active &amp; Past Discount Codes</div>
           <div class="overflow-x-auto">
@@ -941,10 +983,10 @@
               <thead class="bg-tan-100 text-ink-muted uppercase tracking-wider text-[11px]">
                 <tr>
                   <th class="px-4 py-3">Code</th>
-                  <th class="px-4 py-3">Discount</th>
+                  <th class="px-4 py-3">Value</th>
                   <th class="px-4 py-3">Expiry</th>
                   <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3">Usage / Saved</th>
+                  <th class="px-4 py-3">Usage &amp; Savings</th>
                   <th class="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -953,30 +995,30 @@
           </div>
         </div>
 
-        <!-- Email Popup Configuration & Subscribers -->
+        <!-- Email Popup Controls & Subscribers -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-4">
-            <h3 class="font-editorial font-semibold text-base text-ink">Buyer Email Sign-Up Popup Settings</h3>
-            <label class="flex items-center justify-between p-3 rounded-xl bg-tan-50 border border-tan-200 cursor-pointer">
-              <span class="text-xs font-medium text-ink">Enable Email Sign-Up Popup on Storefront</span>
+            <h3 class="font-editorial font-semibold text-base text-ink">Storefront Email Sign-Up Popup</h3>
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="font-medium text-ink">Enable Email Sign-Up Popup for Visitors</span>
               <input id="popupEnableToggle" type="checkbox" onchange="savePopupSettings()" class="w-4 h-4 accent-vvj-blue" />
             </label>
-            <label class="flex items-center justify-between p-3 rounded-xl bg-tan-50 border border-tan-200 cursor-pointer">
-              <span class="text-xs font-medium text-ink">Offer a Discount Code Upon Sign-Up</span>
+            <label class="flex items-center justify-between text-xs cursor-pointer">
+              <span class="font-medium text-ink">Offer Discount Code Upon Sign-Up</span>
               <input id="popupOfferToggle" type="checkbox" onchange="savePopupSettings()" class="w-4 h-4 accent-vvj-orange" />
             </label>
-            <div>
-              <label class="block text-xs text-ink-muted mb-1">Linked Discount Code to Reveal</label>
-              <select id="popupLinkedCodeSelect" onchange="savePopupSettings()" class="w-full px-3 py-2 rounded-xl border border-tan-300 text-xs bg-white"></select>
+            <div class="text-xs">
+              <label class="block text-ink-muted mb-1">Linked Discount Code to Reveal</label>
+              <select id="popupLinkedCodeSelect" onchange="savePopupSettings()" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white"></select>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-tan-200 flex flex-col">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-editorial font-semibold text-base text-ink">Collected Subscribers (<span id="subscriberCount">0</span>)</h3>
-              <button onclick="exportCSV('subscribers')" class="px-3 py-1.5 rounded-lg bg-tan-100 hover:bg-tan-200 text-xs font-medium">Export CSV</button>
+          <div class="bg-white p-5 rounded-2xl border border-tan-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-editorial font-semibold text-base text-ink">Collector Subscribers (<span id="subscriberCount">0</span>)</h3>
+              <button onclick="exportCSV('subscribers')" class="px-3 py-1.5 rounded-lg bg-tan-100 hover:bg-tan-200 text-xs font-medium text-ink">Export CSV</button>
             </div>
-            <div id="subscribersList" class="space-y-1.5 max-h-52 overflow-y-auto text-xs flex-1"></div>
+            <div id="subscribersList" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
           </div>
         </div>
       </section>
@@ -984,8 +1026,8 @@
       <!-- ===== TAB F: SETTINGS & EXPORTS ===== -->
       <section id="tab-settings" class="seller-tab-panel hidden space-y-6 fade-in">
         <div>
-          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Settings &amp; Spreadsheet Center</h1>
-          <p class="text-xs text-ink-muted">Configure authentication security, default shipping &amp; mileage rates, and download spreadsheets.</p>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold text-ink">Settings &amp; Spreadsheet Exports</h1>
+          <p class="text-xs text-ink-muted">Manage Seller Portal security (PIN or Account Login), CAD rates, and downloadable CSV reports.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1107,6 +1149,19 @@
           <textarea id="itemDescInput" rows="2" placeholder="Describe craftsmanship, dimensions, and history..." class="w-full px-3 py-2 rounded-xl border border-tan-300"></textarea>
         </div>
 
+        <!-- SEO Tags & Shareable URL Preview -->
+        <div class="sm:col-span-2 bg-tan-50 p-3 rounded-xl border border-tan-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block font-semibold text-ink">SEO Tags / Keywords (comma-separated)</label>
+            <button type="button" onclick="copyItemModalLink()" class="text-[11px] font-semibold text-vvj-blue hover:underline">Copy Shareable Link</button>
+          </div>
+          <input id="itemTagsInput" type="text" placeholder="e.g., mid-century brass, 1970s Canadian pottery, MCM decor" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white text-xs" />
+          <div class="text-[11px] text-ink-muted flex items-center gap-1.5 truncate">
+            <span class="font-medium text-ink">Item URL:</span>
+            <code id="itemSlugPreview" class="px-2 py-0.5 rounded bg-white border border-tan-200 text-vvj-blue truncate">?item=...</code>
+          </div>
+        </div>
+
         <!-- Pricing & Costs -->
         <div>
           <label class="block text-ink-muted mb-1">Sale Price (CAD) *</label>
@@ -1199,6 +1254,41 @@
     </div>
   </div>
 
+  <!-- ==================== MANAGE MILEAGE PRESETS MODAL ==================== -->
+  <div id="mileagePresetsModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-ink/55 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 border border-tan-300 fade-in my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-editorial text-xl font-bold text-ink">Manage Quick-Log Mileage Presets</h3>
+        <button onclick="closeMileagePresetsModal()" class="p-1.5 rounded-lg text-ink-muted hover:bg-tan-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Add / Edit Preset Form -->
+      <input type="hidden" id="editPresetId" />
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-tan-50 p-3.5 rounded-xl border border-tan-200 mb-4 text-xs">
+        <div class="sm:col-span-6">
+          <label class="block text-ink-muted mb-1">Location Name *</label>
+          <input id="presetNameInput" type="text" placeholder="e.g., Value Village" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block text-ink-muted mb-1">Round-Trip km *</label>
+          <input id="presetKmInput" type="number" step="0.1" placeholder="18" class="w-full px-3 py-2 rounded-xl border border-tan-300 bg-white" />
+        </div>
+        <div class="sm:col-span-3 flex items-end">
+          <button onclick="saveMileagePreset()" id="savePresetBtn" class="w-full py-2 rounded-xl bg-vvj-blue text-white font-semibold hover:bg-vvj-blue-dark transition">Add Preset</button>
+        </div>
+      </div>
+
+      <!-- Existing Presets List -->
+      <div id="mileagePresetsModalList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+
+      <div class="flex justify-end mt-5 pt-3 border-t border-tan-200">
+        <button onclick="closeMileagePresetsModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-medium">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== RECEIPT LIGHTBOX MODAL ==================== -->
   <div id="receiptLightbox" class="fixed inset-0 z-[90] hidden items-center justify-center bg-ink/80 p-4" onclick="this.classList.add('hidden'); this.classList.remove('flex');">
     <div class="max-w-xl w-full bg-white rounded-2xl p-4 text-center" onclick="event.stopPropagation()">
@@ -1218,11 +1308,13 @@
         inventory: [
           {
             id: 'inv-1',
+            slug: '1960s-solid-brass-sunburst-wall-mirror',
             title: '1960s Solid Brass Sunburst Wall Mirror',
             category: 'Brass & Metalware',
             era: 'c. 1965, Italy',
             condition: 'Warm aged patina, original convex glass',
             description: 'A luminous mid-century solid brass sunburst mirror with alternating hand-cast rays. Cleaned and polished to preserve its authentic antique lustre.',
+            tags: ['mid-century brass', 'sunburst mirror', '1960s Italian decor', 'MCM wall art'],
             price: 245.00,
             purchaseCost: 85.00,
             refurbCost: 14.00,
@@ -1232,11 +1324,13 @@
           },
           {
             id: 'inv-2',
+            slug: 'amber-pressed-glass-apothecary-decanter',
             title: 'Amber Pressed Glass Apothecary Decanter',
             category: 'Glassware',
             era: '1970s, Canada',
             condition: 'Mint, no chips or clouding',
             description: 'Rich amberina-toned vintage glass decanter with original faceted stopper. Catches afternoon sunlight beautifully on a bar cart or windowsill.',
+            tags: ['amber glass', 'vintage decanter', '1970s barware', 'Canadian glass'],
             price: 78.00,
             purchaseCost: 22.00,
             refurbCost: 4.00,
@@ -1246,11 +1340,13 @@
           },
           {
             id: 'inv-3',
+            slug: 'hand-thrown-cobalt-glaze-stoneware-pitcher',
             title: 'Hand-Thrown Cobalt Glaze Stoneware Pitcher',
             category: 'Ceramics',
             era: '1950s, Studio Pottery',
             condition: 'Excellent, signed on base',
             description: 'Substantial mid-century stoneware pitcher finished in a deep royal cobalt glaze with subtle iron speckling along the spout.',
+            tags: ['studio pottery', 'cobalt stoneware', '1950s ceramics', 'vintage pitcher'],
             price: 115.00,
             purchaseCost: 38.00,
             refurbCost: 5.00,
@@ -1260,11 +1356,13 @@
           },
           {
             id: 'inv-4',
+            slug: 'teak-mid-century-magazine-rack-side-table',
             title: 'Teak Mid-Century Magazine Rack Side Table',
             category: 'Furniture',
             era: '1960s, Denmark',
             condition: 'Restored with Danish oil',
             description: 'Sleek solid teak side table featuring a woven cane lower sling for vinyl records or magazines. Gently sanded and oiled by hand.',
+            tags: ['Danish teak', 'MCM side table', 'vinyl rack', '1960s Scandinavian furniture'],
             price: 320.00,
             purchaseCost: 110.00,
             refurbCost: 28.00,
@@ -1274,11 +1372,13 @@
           },
           {
             id: 'inv-5',
+            slug: 'hand-woven-emerald-ochre-wool-kilim-cushion',
             title: 'Hand-Woven Emerald & Ochre Wool Kilim Cushion',
             category: 'Textiles',
             era: '1970s, Anatolian',
             condition: 'Professionally cleaned, vibrant dye',
             description: 'Authentic vintage hand-loomed wool kilim front with natural cotton backing and concealed brass zipper. Includes feather insert.',
+            tags: ['Anatolian kilim', 'wool cushion', 'vintage textiles', 'boho pillow'],
             price: 94.00,
             purchaseCost: 30.00,
             refurbCost: 12.00,
@@ -1288,11 +1388,13 @@
           },
           {
             id: 'inv-6',
+            slug: 'antique-brass-pocket-compass-leather-case',
             title: 'Antique Brass Pocket Compass with Leather Case',
             category: 'Collectibles',
             era: 'c. 1920s, London',
             condition: 'Working needle, lovely patina',
             description: 'Pocket-sized surveyor compass housed in its original stitched saddle leather pouch. A tactile desk curiosity for collectors.',
+            tags: ['antique compass', '1920s brass', 'London collectible', 'desk curiosity'],
             price: 135.00,
             purchaseCost: 48.00,
             refurbCost: 6.00,
@@ -1314,6 +1416,12 @@
           { id: 'mil-1', date: '2026-11-12', destination: 'Sherwood Park Estate Sale', km: 34.5, purpose: 'Sourcing brass & ceramics' },
           { id: 'mil-2', date: '2026-11-28', destination: 'Old Strathcona Antique Mall', km: 52.0, purpose: 'Glassware & textile pickup' },
           { id: 'mil-3', date: '2026-12-10', destination: 'St. Albert Barn Auction', km: 68.4, purpose: 'Mid-century teak furniture' }
+        ],
+        mileagePresets: [
+          { id: 'mp-1', name: 'Value Village', km: 18 },
+          { id: 'mp-2', name: 'Goodwill', km: 24 },
+          { id: 'mp-3', name: 'Antique Mall', km: 32 },
+          { id: 'mp-4', name: 'Estate Sale Run', km: 40 }
         ],
         refurbCosts: [
           { id: 'ref-1', date: '2026-11-14', itemId: 'inv-1', description: 'Brasso metal polish & microfiber cloths', cost: 14.00 },
@@ -1359,10 +1467,96 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        // Ensure new upgrade fields exist for returning users
+        if (!Array.isArray(parsed.mileagePresets)) {
+          parsed.mileagePresets = getDefaultState().mileagePresets;
+        }
+        if (Array.isArray(parsed.inventory)) {
+          parsed.inventory.forEach(item => {
+            if (!item.slug) item.slug = slugify(item.title || item.id);
+            if (!Array.isArray(item.tags)) item.tags = [];
+          });
+        }
+        return parsed;
       } catch (e) {
         return getDefaultState();
       }
+    }
+
+    function slugify(text) {
+      return String(text || 'vintage-item')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'vintage-item';
+    }
+
+    function getItemShareUrl(slug) {
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?item=${encodeURIComponent(slug)}`;
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Shareable link copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Unable to copy link automatically.', 'warning');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function updateSeoMetadata(item) {
+      const tagsStr = (item.tags || []).join(', ');
+      document.title = `${item.title} — VintageViaJames`;
+      document.getElementById('metaDescription')?.setAttribute('content', item.description || `${item.title} at VintageViaJames`);
+      document.getElementById('metaKeywords')?.setAttribute('content', tagsStr || item.category);
+      document.getElementById('ogTitle')?.setAttribute('content', `${item.title} — VintageViaJames`);
+      document.getElementById('ogDescription')?.setAttribute('content', item.description || '');
+      document.getElementById('ogImage')?.setAttribute('content', item.image || '');
+
+      const schema = {
+        '@context': 'https://schema.org/',
+        '@type': 'Product',
+        name: item.title,
+        image: [item.image],
+        description: item.description || '',
+        category: item.category,
+        keywords: tagsStr,
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'CAD',
+          price: Number(item.price || 0).toFixed(2),
+          availability: item.status === 'Available' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+          url: getItemShareUrl(item.slug || slugify(item.title))
+        }
+      };
+      const ldEl = document.getElementById('productJsonLd');
+      if (ldEl) ldEl.textContent = JSON.stringify(schema, null, 2);
+
+      try {
+        const slug = item.slug || slugify(item.title);
+        window.history.pushState({ itemSlug: slug }, '', `?item=${encodeURIComponent(slug)}`);
+      } catch (e) {
+        // Ignore pushState restrictions in sandboxed iframes
+      }
+    }
+
+    function resetSeoMetadata() {
+      document.title = 'VintageViaJames — Curated Vintage & Antique Goods';
+      document.getElementById('metaDescription')?.setAttribute('content', 'Curated antique and vintage goods from VintageViaJames. Hand-sourced brassware, glassware, ceramics, furniture, and collectibles shipped worldwide from Canada.');
+      document.getElementById('metaKeywords')?.setAttribute('content', 'vintage, antiques, brassware, mid-century modern, Canadian vintage, VintageViaJames');
+      const ldEl = document.getElementById('productJsonLd');
+      if (ldEl) ldEl.textContent = '{}';
+      try {
+        window.history.pushState({}, '', window.location.pathname);
+      } catch (e) {}
     }
 
     function saveState() {
@@ -1456,7 +1650,8 @@
           i.title.toLowerCase().includes(search) ||
           i.category.toLowerCase().includes(search) ||
           (i.era || '').toLowerCase().includes(search) ||
-          (i.description || '').toLowerCase().includes(search)
+          (i.description || '').toLowerCase().includes(search) ||
+          (i.tags || []).some(t => t.toLowerCase().includes(search))
         );
       }
 
@@ -1519,6 +1714,17 @@
       document.getElementById('pdDescription').textContent = item.description || 'One-of-a-kind curated antique from VintageViaJames.';
       document.getElementById('pdSelectedRegionLabel').textContent = `Active: ${selectedRegion}`;
 
+      // Render SEO Tags as vintage chips
+      const tagsWrap = document.getElementById('pdTags');
+      const tags = item.tags || [];
+      tagsWrap.innerHTML = tags.length
+        ? tags.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-tan-100 border border-tan-300 text-[11px] text-ink-muted font-medium">#${t}</span>`).join('')
+        : '';
+
+      const slug = item.slug || slugify(item.title);
+      document.getElementById('pdCopyLinkBtn').onclick = () => copyTextToClipboard(getItemShareUrl(slug));
+      updateSeoMetadata(item);
+
       const shipGrid = document.getElementById('pdShippingGrid');
       shipGrid.innerHTML = ['Canada', 'United States', 'UK & Europe', 'Rest of World'].map(r => `
         <div class="flex justify-between px-2 py-1 rounded-lg ${r === selectedRegion ? 'bg-tan-200/70 font-semibold text-ink' : ''}">
@@ -1541,6 +1747,7 @@
       const modal = document.getElementById('productDetailModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      resetSeoMetadata();
     }
 
     // ==================== CART & CHECKOUT ====================
@@ -2089,6 +2296,7 @@
         document.getElementById('itemConditionInput').value = item.condition || '';
         document.getElementById('itemStatusInput').value = item.status;
         document.getElementById('itemDescInput').value = item.description || '';
+        document.getElementById('itemTagsInput').value = (item.tags || []).join(', ');
         document.getElementById('itemPriceInput').value = item.price;
         document.getElementById('itemCostInput').value = item.purchaseCost || 0;
         document.getElementById('itemRefurbInput').value = item.refurbCost || 0;
@@ -2098,9 +2306,12 @@
         document.getElementById('shipROW').value = item.shipping?.['Rest of World'] ?? 62;
         document.getElementById('itemImageUrl').value = item.image || '';
       } else {
-        ['itemTitleInput', 'itemEraInput', 'itemConditionInput', 'itemDescInput', 'itemPriceInput', 'itemCostInput', 'itemRefurbInput', 'itemImageUrl'].forEach(id => document.getElementById(id).value = '');
+        ['itemTitleInput', 'itemEraInput', 'itemConditionInput', 'itemDescInput', 'itemTagsInput', 'itemPriceInput', 'itemCostInput', 'itemRefurbInput', 'itemImageUrl'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('itemStatusInput').value = 'Available';
       }
+
+      updateSlugPreview();
+      document.getElementById('itemTitleInput').oninput = updateSlugPreview;
 
       const modal = document.getElementById('itemModal');
       modal.classList.remove('hidden');
@@ -2114,11 +2325,26 @@
     }
 
     function handleItemImageUpload(input) {
-      const file = input.files[0];
+      const file = input.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => { tempUploadedItemImage = e.target.result; showToast('Photo loaded!', 'success'); };
+      reader.onload = e => {
+        tempUploadedItemImage = e.target.result;
+        showToast('Photo loaded and ready to save!', 'success');
+      };
       reader.readAsDataURL(file);
+    }
+
+    function updateSlugPreview() {
+      const title = document.getElementById('itemTitleInput').value.trim();
+      const slug = slugify(title || 'new-vintage-item');
+      document.getElementById('itemSlugPreview').textContent = `?item=${slug}`;
+    }
+
+    function copyItemModalLink() {
+      const title = document.getElementById('itemTitleInput').value.trim();
+      const slug = slugify(title || 'new-vintage-item');
+      copyTextToClipboard(getItemShareUrl(slug));
     }
 
     function saveInventoryItem() {
@@ -2130,14 +2356,19 @@
       }
 
       const editId = document.getElementById('editItemId').value;
+      const rawTags = document.getElementById('itemTagsInput').value || '';
+      const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+
       const payload = {
         id: editId || 'inv-' + Date.now(),
+        slug: slugify(title),
         title,
         category: document.getElementById('itemCategoryInput').value,
         era: document.getElementById('itemEraInput').value.trim(),
         condition: document.getElementById('itemConditionInput').value.trim(),
         status: document.getElementById('itemStatusInput').value,
         description: document.getElementById('itemDescInput').value.trim(),
+        tags,
         price,
         purchaseCost: parseFloat(document.getElementById('itemCostInput').value) || 0,
         refurbCost: parseFloat(document.getElementById('itemRefurbInput').value) || 0,
@@ -2277,6 +2508,27 @@
       const rate = Number(state.settings.mileageRate || 0.70);
       document.getElementById('mileageRateBadge').textContent = `$${rate.toFixed(2)} / km`;
 
+      // Default Quick-Log Date to today if empty
+      const quickDateEl = document.getElementById('quickLogDate');
+      if (quickDateEl && !quickDateEl.value) {
+        quickDateEl.value = new Date().toISOString().split('T')[0];
+      }
+
+      // Render Editable Auto-Log Preset Buttons
+      const presetBar = document.getElementById('quickMileagePresetsBar');
+      if (presetBar) {
+        if (!state.mileagePresets.length) {
+          presetBar.innerHTML = `<span class="text-xs text-ink-muted">No quick-log presets yet. Click "Manage Presets" to add your common thrift spots.</span>`;
+        } else {
+          presetBar.innerHTML = state.mileagePresets.map(p => `
+            <button onclick="quickLogMileage('${p.id}')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-tan-100 hover:bg-vvj-blue hover:text-white border border-tan-300 hover:border-vvj-blue text-xs font-semibold text-ink transition shadow-2xs group">
+              <span>📍 ${p.name}</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-white/80 group-hover:bg-white/20 text-[11px] font-mono">${Number(p.km)} km</span>
+            </button>
+          `).join('');
+        }
+      }
+
       const totalKm = state.mileage.reduce((s, m) => s + Number(m.km), 0);
       document.getElementById('mileageTotalBadge').textContent = `${totalKm.toFixed(1)} km (${fmtCAD(totalKm * rate)})`;
 
@@ -2331,10 +2583,107 @@
       renderMileageAndRefurb();
     }
 
+    function quickLogMileage(presetId) {
+      const preset = state.mileagePresets.find(p => p.id === presetId);
+      if (!preset) return;
+      const date = document.getElementById('quickLogDate').value || new Date().toISOString().split('T')[0];
+      state.mileage.unshift({
+        id: 'mil-' + Date.now(),
+        date,
+        destination: preset.name,
+        km: Number(preset.km),
+        purpose: 'Quick-logged thrift / sourcing trip'
+      });
+      saveState();
+      renderMileageAndRefurb();
+      const ded = (Number(preset.km) * Number(state.settings.mileageRate || 0.70)).toFixed(2);
+      showToast(`Logged ${preset.name} (${preset.km} km • $${ded} CAD) for ${date}`, 'success');
+    }
+
+    function openMileagePresetsModal() {
+      document.getElementById('editPresetId').value = '';
+      document.getElementById('presetNameInput').value = '';
+      document.getElementById('presetKmInput').value = '';
+      document.getElementById('savePresetBtn').textContent = 'Add Preset';
+      renderMileagePresetsModalList();
+      const m = document.getElementById('mileagePresetsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeMileagePresetsModal() {
+      const m = document.getElementById('mileagePresetsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderMileagePresetsModalList() {
+      const list = document.getElementById('mileagePresetsModalList');
+      if (!state.mileagePresets.length) {
+        list.innerHTML = `<p class="text-center text-ink-muted py-4">No presets configured.</p>`;
+        return;
+      }
+      list.innerHTML = state.mileagePresets.map(p => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-tan-50 border border-tan-200">
+          <div>
+            <span class="font-semibold text-ink">${p.name}</span>
+            <span class="ml-2 text-ink-muted font-mono">${Number(p.km)} km round-trip</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="editMileagePreset('${p.id}')" class="text-vvj-blue hover:underline font-medium">Edit</button>
+            <button onclick="deleteMileagePreset('${p.id}')" class="text-red-600 hover:underline font-medium">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editMileagePreset(id) {
+      const p = state.mileagePresets.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editPresetId').value = p.id;
+      document.getElementById('presetNameInput').value = p.name;
+      document.getElementById('presetKmInput').value = p.km;
+      document.getElementById('savePresetBtn').textContent = 'Update';
+    }
+
+    function saveMileagePreset() {
+      const name = document.getElementById('presetNameInput').value.trim();
+      const km = parseFloat(document.getElementById('presetKmInput').value);
+      if (!name || isNaN(km) || km <= 0) {
+        showToast('Enter a valid location name and round-trip km.', 'warning');
+        return;
+      }
+      const editId = document.getElementById('editPresetId').value;
+      if (editId) {
+        const idx = state.mileagePresets.findIndex(p => p.id === editId);
+        if (idx > -1) state.mileagePresets[idx] = { id: editId, name, km };
+      } else {
+        state.mileagePresets.push({ id: 'mp-' + Date.now(), name, km });
+      }
+      saveState();
+      document.getElementById('editPresetId').value = '';
+      document.getElementById('presetNameInput').value = '';
+      document.getElementById('presetKmInput').value = '';
+      document.getElementById('savePresetBtn').textContent = 'Add Preset';
+      renderMileagePresetsModalList();
+      renderMileageAndRefurb();
+      showToast('Mileage preset saved!', 'success');
+    }
+
+    function deleteMileagePreset(id) {
+      state.mileagePresets = state.mileagePresets.filter(p => p.id !== id);
+      saveState();
+      renderMileagePresetsModalList();
+      renderMileageAndRefurb();
+    }
+
     function addRefurbCost() {
-      const cost = parseFloat(document.getElementById('refCost').value);
       const desc = document.getElementById('refDesc').value.trim();
-      if (isNaN(cost) || !desc) { showToast('Enter cost and description.', 'warning'); return; }
+      const cost = parseFloat(document.getElementById('refCost').value);
+      if (!desc || isNaN(cost)) {
+        showToast('Enter a description and valid CAD cost.', 'warning');
+        return;
+      }
       state.refurbCosts.unshift({
         id: 'ref-' + Date.now(),
         date: document.getElementById('refDate').value || new Date().toISOString().split('T')[0],
@@ -2343,10 +2692,10 @@
         cost
       });
       saveState();
-      document.getElementById('refCost').value = '';
       document.getElementById('refDesc').value = '';
+      document.getElementById('refCost').value = '';
       renderMileageAndRefurb();
-      showToast('Refurbishment cost added!', 'success');
+      showToast('Refurbishment expense logged!', 'success');
     }
 
     function deleteRefurb(id) {
@@ -2545,6 +2894,14 @@
       renderBuyerCatalog();
       updateCartBadge();
 
+      // Auto-open item if visited via unique shareable URL (?item=<slug>)
+      const params = new URLSearchParams(window.location.search);
+      const itemParam = params.get('item');
+      if (itemParam) {
+        const matched = state.inventory.find(i => (i.slug || slugify(i.title)) === itemParam || i.id === itemParam);
+        if (matched) openProductDetail(matched.id);
+      }
+
       // Show Email Popup once per session if enabled
       if (state.popupSettings.enabled && !sessionStorage.getItem('vvj_popup_seen')) {
         setTimeout(() => {
@@ -2556,4 +2913,3 @@
   </script>
 </body>
 </html>
-
